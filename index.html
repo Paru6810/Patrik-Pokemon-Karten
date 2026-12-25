@@ -260,9 +260,10 @@ input.korbqty{width:52px;text-align:center}
 #syncBtn{position:relative;white-space:nowrap}
 #syncBtn:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9e9e9e;vertical-align:middle}
 #syncBtn[data-state="ok"]:before{background:#66bb6a}#syncBtn[data-state="busy"]:before,#syncBtn[data-state="dirty"]:before{background:#64b5f6}
-#syncBtn[data-state="perm"]:before,#syncBtn[data-state="newer"]:before,#syncBtn[data-state="paused"]:before{background:#ffb300}
+#syncBtn[data-state="perm"]:before,#syncBtn[data-state="expired"]:before,#syncBtn[data-state="newer"]:before,#syncBtn[data-state="paused"]:before{background:#ffb300}
 #syncBtn[data-state="conflict"]:before,#syncBtn[data-state="error"]:before{background:#ff1744;box-shadow:0 0 0 2px #fff}
 .syncbanner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#3a2a00;border:1px solid #ffb30066;color:#ffe082;border-radius:12px;padding:8px 14px;margin:0 0 12px}
+.gdstate.ok{color:#a5d6a7}.gdstate.exp{color:#ffcc80}
 .syncbanner.handybanner{background:#0d2a3a;border-color:#4fc3f766;color:#b3e5fc}
 .handybanner .muted{font-size:.85em;opacity:.8}
 .syncdlg{max-width:760px!important}.syncdlg h3{margin:0 0 6px;font-size:14px;color:var(--red2)}
@@ -270,19 +271,107 @@ input.korbqty{width:52px;text-align:center}
 .syncbox p{margin:4px 0 8px}
 .syncstat{display:flex;align-items:center;gap:8px}.syncstat .syncdot{width:11px;height:11px;border-radius:50%;background:#9e9e9e}
 .syncstat[data-state="ok"] .syncdot{background:#66bb6a}.syncstat[data-state="busy"] .syncdot,.syncstat[data-state="dirty"] .syncdot{background:#64b5f6}
-.syncstat[data-state="perm"] .syncdot,.syncstat[data-state="newer"] .syncdot,.syncstat[data-state="paused"] .syncdot{background:#ffb300}.syncstat[data-state="conflict"] .syncdot,.syncstat[data-state="error"] .syncdot{background:#ff1744}
+.syncstat[data-state="perm"] .syncdot,.syncstat[data-state="expired"] .syncdot,.syncstat[data-state="newer"] .syncdot,.syncstat[data-state="paused"] .syncdot{background:#ffb300}.syncstat[data-state="conflict"] .syncdot,.syncstat[data-state="error"] .syncdot{background:#ff1744}
 .synclist{margin:4px 0 8px;padding-left:20px}
 .syncsides{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel2);border-radius:10px;padding:8px 12px}
 @media(max-width:600px){.syncsides{grid-template-columns:1fr}}
 .choicedlg h2{margin-top:0}
 .syncdlg a{color:var(--red2);font-weight:600}
 #modal{z-index:45}.modal.choice{z-index:50}
+
+/* ---------- Webcam- & Handy-Scanner ---------- */
+.areatag.scan{background:#0d2a45;color:#90caf9;border:1px solid #64b5f655}
+.scan-top{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+@media(max-width:960px){.scan-top{grid-template-columns:1fr}}
+.scan-setrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scan-setrow input[type="search"]{flex:1 1 200px;min-width:160px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.scan-setrow select{flex:2 1 280px;min-width:200px;max-width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.scan-stage{position:relative;background:#0a0a0c;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:100%;aspect-ratio:4/3;max-height:540px;display:flex;align-items:center;justify-content:center;user-select:none}
+@media(max-width:600px){.scan-stage{aspect-ratio:3/4;max-height:68vh}}
+.scan-stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.scan-stage video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scan-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);gap:8px;background:radial-gradient(circle at center,#1a1a20 0%,#0c0c0f 100%)}
+.scan-placeholder .scan-ico{font-size:44px;line-height:1}
+.scan-hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;z-index:2;flex-wrap:wrap}
+.scan-pill{background:#000b;color:#fff;border:1px solid #fff3;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;backdrop-filter:blur(4px)}
+.scan-pill.ok{background:#1b5e20dd;border-color:#66bb6a}
+.scan-pill.hold{background:#e65100dd;border-color:#ffb300}
+.scan-pill.err{background:#b71c1cdd;border-color:#ff6f61}
+.scan-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3;transition:opacity .28s ease-out}
+.scan-flash.on{opacity:.78;transition:none}
+.scan-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.scan-ctrl select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;max-width:100%;flex:1 1 170px}
+.scan-ctrl .btn.big{padding:11px 18px;font-size:15px;font-weight:600;min-height:44px}
+.scan-ctrl .btn{min-height:38px}
+.scan-toggle{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:38px;user-select:none}
+.scan-toggle input{accent-color:var(--red);width:16px;height:16px}
+.scan-settings{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.scan-settings summary{cursor:pointer;font-weight:600;color:var(--muted);user-select:none}
+.scan-settings[open] summary{color:var(--text);margin-bottom:8px}
+.scan-setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:center}
+.scan-setgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.scan-setgrid select,.scan-setgrid input[type="range"]{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.scan-err{margin-top:8px;padding:10px 12px;border-radius:10px;background:#3b1416;border:1px solid #e5393566;color:#ffcdd2;font-size:13px}
+.scan-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px;max-height:420px;overflow-y:auto;padding-right:2px}
+.scan-shot{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:9px;overflow:hidden;aspect-ratio:63/88}
+.scan-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.scan-shot .snum{position:absolute;left:4px;top:4px;background:#000c;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}
+.scan-shot .sdel{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:none;background:#000c;color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.scan-shot .sdel:hover{background:var(--red)}
+.scan-prog{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.scan-progbar{height:8px;background:#111;border-radius:99px;overflow:hidden;margin-top:6px}
+.scan-progbar>div{height:100%;background:linear-gradient(90deg,var(--red),var(--amber));width:0%;transition:width .12s}
+.scan-results{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.scan-res{display:grid;grid-template-columns:92px 92px 1fr;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;align-items:start}
+@media(max-width:640px){.scan-res{grid-template-columns:76px 76px 1fr;gap:8px;padding:8px}}
+.scan-res .simgbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.scan-res .simgbox img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#111}
+.scan-res .simgbox span{font-size:11px;color:var(--muted)}
+.scan-res-info{display:flex;flex-direction:column;gap:7px;min-width:0}
+.scan-res-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scan-res-title{font-weight:700;font-size:15px}
+.scan-score{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.scan-score.hi{background:#1b5e20;color:#c8e6c9}
+.scan-score.mid{background:#4a3500;color:#ffd54f}
+.scan-score.lo{background:#4a1515;color:#ffab91}
+.scan-alts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scan-alt{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer}
+.scan-alt:hover{border-color:var(--red2)}
+.scan-alt.sel{border-color:var(--green);background:#1b5e2044}
+.scan-alt img{width:22px;height:30px;object-fit:cover;border-radius:3px}
+.scan-res-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scan-res-controls select,.scan-res-controls input[type="search"]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;max-width:100%}
+.scan-res-controls input[type="number"]{width:58px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit;text-align:center}
+.scan-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.scan-actions .btn{min-height:44px;padding:10px 16px;font-weight:600}
+.scan-varbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.scan-varbar>b{font-size:14px}
+.scan-varpills{display:flex;flex-wrap:wrap;gap:6px}
+.scan-varpill{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;cursor:pointer}
+.scan-varpill:hover{border-color:var(--red2)}
+.scan-varpill.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.scan-varpill.on.rev{background:#8a6500;border-color:#ffb300;color:#ffe082}
+.scan-varpill.on.holo{background:#0d3d66;border-color:#64b5f6;color:#bbdefb}
+.scan-varpill.on.pb{background:#5a1d4d;border-color:#f48fb1;color:#f8bbd0}
+.scan-varpill.on.mb{background:#3a2a66;border-color:#b39ddb;color:#d1c4e9}
+.scan-varnow{font-size:12px}
+.scan-shot .svar{position:absolute;left:4px;bottom:4px;background:#000c;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid #fff4}
+.scan-shot .svar.rev{background:#4a3500ee;border-color:#ffb30099;color:#ffd54f}
+.scan-shot .svar.holo{background:#0d2a45ee;border-color:#64b5f699;color:#90caf9}
+.scan-allvar{display:inline-flex;gap:4px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 8px;font-size:12px}
+.scan-allvar select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:12px;max-width:170px}
+.scan-fallback{font-size:12px;color:var(--amber)}
+@media(max-width:600px){
+  .scan-ctrl .btn.big,.scan-actions .btn{flex:1 1 100%}
+  .scan-ctrl .btn{flex:1 1 auto}
+}
+
 </style>
 </head>
 <body>
 <header>
   <h1><span class="hdrball" aria-hidden="true"></span>Pokémon-Sammlung</h1>
-  <nav><button data-view="col">Meine Sammlung</button><button data-view="graded">Gegradete Karten</button><span class="navsep">Doppelte / Tauschen:</span><button data-view="dash" class="active">Übersicht</button><button data-view="table">Tabelle</button><button data-view="sets">Sets</button><button type="button" id="korbBtn" class="korbbtn" title="Tausch-Korb (Karten aus den Doppelten ablegen)">Korb <span id="korbBadge" class="korbbadge hidden">0</span></button><button type="button" id="syncBtn" data-state="off" title="Sync: derselbe Stand auf allen Geräten">☁ Sync</button></nav>
+  <nav><button data-view="col">Meine Sammlung</button><button data-view="graded">Gegradete Karten</button><button data-view="scan" title="Karten mit PC-Webcam oder Handy-Kamera scannen">📷 Webcam-Scanner</button><span class="navsep">Doppelte / Tauschen:</span><button data-view="dash" class="active">Übersicht</button><button data-view="table">Tabelle</button><button data-view="sets">Sets</button><button type="button" id="korbBtn" class="korbbtn" title="Tausch-Korb (Karten aus den Doppelten ablegen)">Korb <span id="korbBadge" class="korbbadge hidden">0</span></button><button type="button" id="syncBtn" data-state="off" title="Sync: derselbe Stand auf allen Geräten">☁ Sync</button></nav>
   <div class="info" id="importInfo">Noch kein Import</div>
 </header>
 <main>
@@ -366,6 +455,130 @@ input.korbqty{width:52px;text-align:center}
       <span style="flex:1"></span><span class="status" id="gradedStore"></span>
     </div>
     <div class="ggrid" id="gradedGrid"></div>
+  </section>
+
+  <section id="view-scan" class="hidden" style="margin-top:16px">
+    <div class="areahead">
+      <span class="areatag scan">📷 Webcam-Scanner</span>
+      <span class="muted">Karten per PC-Webcam oder Handy-Kamera live scannen, auswerten und direkt speichern</span>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <h2>1. Set auswählen</h2>
+      <div class="scan-setrow">
+        <input type="search" id="scanSetQ" placeholder="Set suchen (Name oder Kürzel, z. B. Prismatische, sv08.5) …" autocomplete="off">
+        <select id="scanSetSel" aria-label="Set auswählen"></select>
+        <span class="chip" id="scanSetInfo">Lade Sets …</span>
+      </div>
+    </div>
+
+    <div class="scan-top">
+      <div class="panel">
+        <h2>2. Live-Kamera &amp; Karten erfassen</h2>
+        <div class="scan-stage" id="scanStage">
+          <video id="scanVideo" playsinline autoplay muted></video>
+          <canvas id="scanPreview" width="640" height="480"></canvas>
+          <div class="scan-placeholder" id="scanPlaceholder">
+            <div class="scan-ico">📷</div>
+            <div><b>Kamera ist aus</b></div>
+            <div class="muted" style="max-width:340px">Tippe auf „Kamera starten“ oder lade bereits aufgenommene Kartenfotos vom PC / Handy.</div>
+          </div>
+          <div class="scan-hud">
+            <span class="scan-pill" id="scanStatusPill">Bereit</span>
+            <span class="scan-pill" id="scanCountPill">0 Fotos</span>
+          </div>
+          <div class="scan-flash" id="scanFlash"></div>
+        </div>
+
+        <div id="scanErr" class="scan-err hidden" role="alert"></div>
+
+        <div class="scan-ctrl">
+          <button type="button" class="btn big" id="scanCamToggle">▶ Kamera starten</button>
+          <button type="button" class="btn sec big" id="scanSnapBtn" disabled title="Foto jetzt aufnehmen (Leertaste)">📸 Foto aufnehmen</button>
+          <button type="button" class="btn sec" id="scanUploadBtn" title="Kartenfotos vom PC oder Handy auswählen">📁 Fotos laden</button>
+          <input type="file" id="scanFiles" accept="image/*" multiple class="hidden">
+        </div>
+
+        <div class="scan-ctrl">
+          <select id="scanCamSel" aria-label="Kamera auswählen"><option value="">Automatisch (Handy: Rückkamera)</option></select>
+          <button type="button" class="btn sec" id="scanCamSwitch" title="Zur nächsten Kamera wechseln (z. B. Rück- / Frontkamera)">🔄 Kamera wechseln</button>
+          <button type="button" class="btn sec" id="scanRotBtn" title="Bild um 90° drehen">↻ 0°</button>
+          <button type="button" class="btn sec" id="scanMirrorBtn" title="Bild horizontal spiegeln">⇄ Spiegeln</button>
+        </div>
+
+        <div class="scan-varbar" id="scanVarBar">
+          <b>Jetzt kommen:</b>
+          <div class="scan-varpills" id="scanVarPills" role="group" aria-label="Variante der nächsten Karten"></div>
+          <span class="muted scan-varnow" id="scanVarNow"></span>
+        </div>
+
+        <div class="scan-ctrl">
+          <label class="scan-toggle" title="Erkennt automatisch, sobald eine neue Karte ruhig im Rahmen liegt">
+            <input type="checkbox" id="scanAutoToggle" checked>
+            <span><b>Live-Scan (Auto)</b></span>
+          </label>
+          <button type="button" class="btn sec" id="scanBgBtn" disabled title="Merkt sich den leeren Untergrund im Rahmen, damit jede neue Karte zuverlässiger erkannt wird">🎯 Hintergrund merken</button>
+          <label class="scan-toggle" title="Kurzer Ton bei jeder erfassten Karte">
+            <input type="checkbox" id="scanBeep" checked>
+            <span>🔊 Piepton</span>
+          </label>
+        </div>
+
+        <details class="scan-settings">
+          <summary>⚙ Einstellungen (Empfindlichkeit &amp; Tipps)</summary>
+          <div class="scan-setgrid">
+            <label>Empfindlichkeit
+              <select id="scanSens">
+                <option value="low">Niedrig (sehr ruhig halten)</option>
+                <option value="med" selected>Mittel (empfohlen)</option>
+                <option value="high">Hoch (schneller auslösen)</option>
+              </select>
+            </label>
+            <label>Ruhezeit vor Aufnahme: <b id="scanHoldVal">400 ms</b>
+              <input type="range" id="scanHold" min="200" max="900" step="50" value="400">
+            </label>
+            <label>Pause nach Aufnahme: <b id="scanCoolVal">800 ms</b>
+              <input type="range" id="scanCool" min="400" max="2000" step="100" value="800">
+            </label>
+          </div>
+          <p class="muted" style="margin:8px 0 0;font-size:12px">Tipp: Dunkler, gleichmäßiger Untergrund + gutes Licht ohne direkte Spiegelung. Erst „Hintergrund merken“ drücken, dann die Karten nacheinander kurz in den Rahmen legen. Mit der <b>Leertaste</b> kannst du am PC auch jederzeit manuell auslösen.</p>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h2 style="margin:0">3. Aufgenommene Bilder (<span id="scanShotCount">0</span>)</h2>
+          <button type="button" class="btn sec small" id="scanClearShots" disabled>Alle löschen</button>
+        </div>
+        <div id="scanGalleryEmpty" class="muted" style="padding:18px 8px;text-align:center">Noch keine Karten fotografiert. Starte die Kamera oder lade Fotos vom PC/Handy.</div>
+        <div class="scan-gallery" id="scanGallery"></div>
+        <div class="scan-ctrl" style="margin-top:12px">
+          <button type="button" class="btn big" id="scanEvalBtn" disabled style="flex:1">🔍 Auswerten</button>
+        </div>
+        <div id="scanProgWrap" class="scan-prog hidden">
+          <div id="scanProgTxt" class="status">Lade Referenzbilder …</div>
+          <div class="scan-progbar"><div id="scanProgBar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="scanResultsPanel" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">4. Auswertung &amp; Übernehmen (<span id="scanResCount">0</span>)</h2>
+        <div class="row" style="gap:8px">
+          <span class="scan-allvar" title="Alle ausgewerteten Karten auf eine Variante umstellen"><span>Alle auf</span><select id="scanAllVarSel" aria-label="Variante für alle Karten"></select><button type="button" class="btn sec small" id="scanAllVarBtn">Umstellen</button></span>
+          <button type="button" class="btn sec small" id="scanMergeBtn" title="Mehrfach gescannte gleiche Karten zu einer Zeile mit höherer Anzahl zusammenfassen">Gleiche Karten zusammenfassen</button>
+          <span class="muted" id="scanResSummary"></span>
+        </div>
+      </div>
+      <div class="scan-results" id="scanResults"></div>
+      <div class="scan-actions">
+        <button type="button" class="btn" id="scanSaveCol">✅ In Sammlung (Set) speichern</button>
+        <button type="button" class="btn sec" id="scanSaveDup">📦 Zu Doppelten hinzufügen</button>
+        <button type="button" class="btn sec" id="scanExportCsv">⬇ Als CSV herunterladen</button>
+        <span class="status" id="scanSaveMsg" style="margin-left:auto"></span>
+      </div>
+    </div>
   </section>
 </main>
 <img id="preview" alt="">
@@ -2398,16 +2611,17 @@ $('#friendCmpBtn').onclick=pickFriendFile;
 $('#friendFile').onchange=e=>{if(e.target.files[0])onFriendFile(e.target.files[0]);e.target.value='';};
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===drop)drop.classList.remove('over');}));
-document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return; if(curView==='graded'){ if(/^image\//.test(f.type)) openGradedEditor(null,f); else f.text().then(t=>importGradedText(t,f.name)); return; } if(curView==='col') importColFile(f); else importFile(f);});
+document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return; if(curView==='scan'){ scanLoadFiles(e.dataTransfer.files); return; } if(curView==='graded'){ if(/^image\//.test(f.type)) openGradedEditor(null,f); else f.text().then(t=>importGradedText(t,f.name)); return; } if(curView==='col') importColFile(f); else importFile(f);});
 $('#clearData').onclick=()=>{if(confirm('Doppelte (importierte App-Scans) und TCGdex-Zwischenspeicher aus diesem Browser löschen?\n„Meine Sammlung“ bleibt erhalten. Der Tausch-Korb wird geleert, der Verlauf bleibt.')){localStorage.removeItem(LS_DATA);localStorage.removeItem(LS_TCG);data=null;selected.clear();lastDeletion=null;tcg={sets:{},setLists:{},at:0};korb.items=[];saveKorb();refreshAll();}};
 function setMode(m){ setsMode=m; setsUi=UI[m]; $('#binderQ').value=setsUi.q||'';
   $('#setShow').options[1].textContent=m==='col'?'Nur Sets mit Karten in meiner Sammlung':'Nur Sets mit Doppelten';
   $('#setShow').options[2].textContent=m==='col'?'Nur Sets ohne eingetragene Karten':'Nur Sets ohne Doppelte'; }
-function showView(v){ curView=v; document.querySelectorAll('nav button[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+function showView(v){ if(curView==='scan'&&v!=='scan') scanStopCamera();
+  curView=v; document.querySelectorAll('nav button[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
   const sec=v==='col'?'sets':v;
-  ['dash','table','sets','graded'].forEach(x=>$('#view-'+x).classList.toggle('hidden',x!==sec));
-  drop.classList.toggle('hidden',v==='col'||v==='graded');
-  if(sec==='sets'){ setMode(v==='col'?'col':'dup'); enterSets(); } else if(v==='dash') renderDash(); else if(v==='table') renderTable(); else if(v==='graded') renderGraded(); }
+  ['dash','table','sets','graded','scan'].forEach(x=>$('#view-'+x).classList.toggle('hidden',x!==sec));
+  drop.classList.toggle('hidden',v==='col'||v==='graded'||v==='scan');
+  if(sec==='sets'){ setMode(v==='col'?'col':'dup'); enterSets(); } else if(v==='dash') renderDash(); else if(v==='table') renderTable(); else if(v==='graded') renderGraded(); else if(v==='scan') enterScan(); }
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 $('#korbBtn').onclick=()=>openKorb();
 $('#exportFull').onclick=()=>{ if(!data&&!korb.items.length&&!korb.history.length){alert('Es gibt noch nichts zu sichern.');return;} exportFullBackup(); };
@@ -2681,7 +2895,7 @@ $('#gradedGrid').addEventListener('click',e=>{
 // ---------- Sync: eine Datei für alle Geräte ----------
 // Google Drive direkt (nur wenn die Seite unter https:// läuft): hier die OAuth-Client-ID eintragen. Siehe ANLEITUNG.md.
 const GDRIVE_CLIENT_ID='347829748351-jd0e5v86cl2ubdgrr88g0cvd0ejn3ba3.apps.googleusercontent.com';
-const SYNC_TYP='Pokemon-Sammlung-PC: Komplett', SYNC_FILE='Pokemon-Sammlung-Sync.json', LS_SYNC='pkSync.v1', SYNC_KEYS=new Set([LS_DATA,LS_COL,LS_KORB,LS_ORDNER,LS_GRADED]);
+const SYNC_TYP='Pokemon-Sammlung-PC: Komplett', SYNC_FILE='Pokemon-Sammlung-Sync.json', LS_SYNC='pkSync.v1', SYNC_KEYS=new Set([LS_DATA,LS_COL,LS_KORB,LS_ORDNER,LS_GRADED,'pkHandyImport.v1']);
 function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+'.'+str.length.toString(36); }
 function guessDevice(){ const ua=navigator.userAgent||''; const mob=/Android|iPhone|iPad|Mobile/i.test(ua); const br=/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Browser'; return (mob?'Handy':'PC')+' ('+br+')'; }
 let sync=Object.assign({deviceId:'',deviceName:'',lastSyncAt:'',lastHash:'',auto:true,fileName:'',backend:'',lastOkAt:0,manualSeen:''},loadJson(LS_SYNC)||{});
@@ -2692,7 +2906,8 @@ function currentStores(){
     col:{v:1,sets:col.sets||{},wish:col.wish||{},editedAt:col.editedAt||0},
     korb:{items:korb.items,history:korb.history,editedAt:korb.editedAt||0},
     ordner:{v:1,sets:ordner.sets,editedAt:ordner.editedAt||0},
-    graded:{v:1,items:graded.items,deleted:graded.deleted,editedAt:graded.editedAt||0}};
+    graded:{v:1,items:graded.items,deleted:graded.deleted,editedAt:graded.editedAt||0},
+    handy:{ids:handy.ids}};
 }
 const storesHash=st=>fnv(JSON.stringify(st));
 function buildSyncPayload(){ const stores=currentStores(); return {typ:SYNC_TYP,version:1,savedAt:new Date().toISOString(),device:{id:sync.deviceId,name:sync.deviceName},hash:storesHash(stores),stores}; }
@@ -2721,7 +2936,8 @@ function mergeStores(a,b){
     col:{v:1,sets:mergeCol(a.col?.sets||{},b.col?.sets||{}),wish:mergeWish(a.col?.wish||{},b.col?.wish||{}),editedAt:Math.max(a.col?.editedAt||0,b.col?.editedAt||0)},
     korb:{items:(b.korb?.editedAt||0)>(a.korb?.editedAt||0)?(b.korb?.items||[]):(a.korb?.items||[]),history:[...hist.values()].sort((x,y)=>(y.at||0)-(x.at||0)),editedAt:Math.max(a.korb?.editedAt||0,b.korb?.editedAt||0)},
     ordner:mergeOrdner(a.ordner,b.ordner),
-    graded:mergeGraded(a.graded,b.graded)};
+    graded:mergeGraded(a.graded,b.graded),
+    handy:{ids:mergeHandyIds(a.handy?.ids,b.handy?.ids)}};
 }
 let syncApplying=false, syncUndo=null;
 function applyStores(st){
@@ -2732,11 +2948,12 @@ function applyStores(st){
     const ok=put(LS_DATA,st.data&&Array.isArray(st.data.cards)?st.data:null)&&
       put(LS_COL,{v:1,sets:st.col?.sets||{},wish:st.col?.wish||{},editedAt:st.col?.editedAt||Date.now()})&&
       put(LS_KORB,{items:st.korb?.items||[],history:st.korb?.history||[],editedAt:st.korb?.editedAt||0})&&
-      put(LS_ORDNER,parseOrdner(st.ordner))&&put(LS_GRADED,parseGraded(st.graded));
+      put(LS_ORDNER,parseOrdner(st.ordner))&&put(LS_GRADED,parseGraded(st.graded))&&
+      put('pkHandyImport.v1',{ids:mergeHandyIds(handy.ids,st.handy?.ids)}); // Liste übernommener Handy-Dateien wächst nur (nie doppelt zählen)
     if(!ok){ for(const [k,v] of Object.entries(prevRaw)){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} } storageFullWarn('Der Stand aus der Sync-Datei'); return false; }
     data=loadJson(LS_DATA);
     col=loadJson(LS_COL); if(!col||typeof col.sets!=='object') col={v:1,sets:{}}; if(!col.wish||typeof col.wish!=='object') col.wish={};
-    korb=loadKorb(); ordner=loadOrdner(); graded=parseGraded(loadJson(LS_GRADED));
+    korb=loadKorb(); ordner=loadOrdner(); graded=parseGraded(loadJson(LS_GRADED)); handy=loadHandy();
     selected.clear(); lastDeletion=null; lastBulk=null; ownIdx=null;
     refreshAll(); renderGraded(); updateGradedNav();
     return true;
@@ -2753,17 +2970,62 @@ const fileBackend={kind:'file',label:()=>syncHandle?.name||SYNC_FILE,
   async write(t){ const w=await syncHandle.createWritable(); await w.write(new Blob([t],{type:'application/json'})); await w.close(); }};
 // --- Google Drive direkt (vorbereitet; aktiv nur mit GDRIVE_CLIENT_ID und https://) ---
 const gdAvailable=()=>!!GDRIVE_CLIENT_ID&&location.protocol==='https:';
-const gd={token:null,exp:0,fileId:null};
+const GD_API='https://www.googleapis.com/drive/v3';
+const gd={token:null,exp:0,fileId:null,client:null,renewing:null,timer:null,armed:false,lastTry:0,lastErr:''};
+// drive.file: eigene Dateien (Sync-Datei). drive.readonly: nur lesen – nötig, damit die Seite die Uploads der Handy-App sieht
+// (Google zeigt mit drive.file nur Dateien, die genau dieser Web-Client angelegt hat).
+const GD_RO='https://www.googleapis.com/auth/drive.readonly', GD_SCOPE='https://www.googleapis.com/auth/drive.file '+GD_RO, GD_LEAD=5*60*1000;
 function gdLoadScript(){ return new Promise((res,rej)=>{ if(window.google?.accounts?.oauth2) return res(); const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=()=>res(); s.onerror=()=>rej(new Error('Die Google-Anmeldung konnte nicht geladen werden (Internet?).')); document.head.appendChild(s); }); }
-function gdToken(interactive){
-  if(gd.token&&Date.now()<gd.exp-60000) return Promise.resolve(gd.token);
-  if(!interactive) return Promise.reject(new Error('Google-Anmeldung abgelaufen – bitte bei „☁ Sync“ neu anmelden.'));
-  return new Promise((res,rej)=>{ const c=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',
-    callback:r=>{ if(r.error) return rej(new Error(r.error)); gd.token=r.access_token; gd.exp=Date.now()+(Number(r.expires_in)||3600)*1000; res(gd.token); },
-    error_callback:e=>rej(new Error(e?.message||e?.type||'Anmeldung abgebrochen'))}); c.requestAccessToken({prompt:''}); });
+const gdValid=()=>!!(gd.token&&Date.now()<gd.exp-60000);
+const gdExpiredErr=()=>{ const e=new Error('Google-Anmeldung abgelaufen – bitte bei „☁ Sync“ auf „Neu anmelden“ klicken.'); e.code='expired'; return e; };
+const userActive=()=>!!navigator.userActivation?.isActive;
+// Ein Token-Client für alle Anfragen; die Antwort geht an die gerade laufende Anfrage.
+function gdClient(){
+  if(gd.client) return gd.client; if(!window.google?.accounts?.oauth2) return null;
+  gd.client=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:GD_SCOPE,
+    callback:r=>{ const p=gd.renewing; if(!p) return; if(r&&r.error) p.rej(new Error(r.error_description||r.error)); else p.res(r); },
+    error_callback:e=>{ const p=gd.renewing; if(!p) return; const t=e?.type||''; const err=new Error(t==='popup_failed_to_open'?'Das Google-Fenster wurde vom Browser blockiert.':t==='popup_closed'?'Google-Anmeldung abgebrochen.':(e?.message||t||'Anmeldung abgebrochen')); err.code=t||'gis'; p.rej(err); }});
+  return gd.client;
 }
-async function gdFetch(url,opt){ opt=opt||{}; const t=await gdToken(false); const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
-  if(r.status===401){ gd.token=null; throw new Error('Google-Anmeldung abgelaufen – bitte neu anmelden.'); } if(!r.ok) throw new Error('Google Drive meldet Fehler '+r.status); return r; }
+function gdScheduleRenew(){
+  clearTimeout(gd.timer); if(!gd.token) return;
+  gd.timer=setTimeout(()=>{ if(sync.backend!=='gdrive') return;
+    if(userActive()) gdRenew('auto').catch(()=>{}); else { gd.armed=true; updateSyncUi(); } }, Math.max(1000,gd.exp-Date.now()-GD_LEAD));
+}
+// Fordert ein neues Token an (prompt '' + login_hint: ohne Rückfrage, wenn die Erlaubnis schon besteht).
+// Muss aus einem Klick heraus laufen, sonst blockt der Browser das Google-Fenster.
+function gdToken(interactive,force,consent){
+  if(gdValid()&&!force) return Promise.resolve(gd.token);
+  if(gd.renewing) return gd.renewing.promise;
+  if(!interactive) return Promise.reject(gdExpiredErr());
+  const c=gdClient(); if(!c) return gdLoadScript().then(()=>{ if(!gdClient()) throw new Error('Google-Anmeldung nicht verfügbar.'); return gdToken(true,force,consent); });
+  const p={}; p.promise=new Promise((res,rej)=>{ p.res=res; p.rej=rej; }); gd.renewing=p; gd.lastTry=Date.now();
+  const done=p.promise.then(r=>{ gd.readonly=gdHasRo(r); gd.token=r.access_token; gd.exp=Date.now()+(Number(r.expires_in)||3600)*1000; gd.armed=false; gd.lastErr=''; gd.lastOk=Date.now(); gdScheduleRenew(); gdRememberAccount(); setTimeout(gdAfterRenew,0); return gd.token; },
+    e=>{ gd.lastErr=e.message||String(e); throw e; }).finally(()=>{ if(gd.renewing===p) gd.renewing=null; updateSyncUi(); });
+  p.promise=done;
+  try{ const o={prompt:consent?'consent':''}; if(sync.gdEmail) o.login_hint=sync.gdEmail; c.requestAccessToken(o); }catch(e){ p.rej(e); }
+  return done;
+}
+function gdHasRo(r){ try{ if(window.google?.accounts?.oauth2?.hasGrantedAllScopes) return !!google.accounts.oauth2.hasGrantedAllScopes(r,GD_RO); }catch(e){} return r&&typeof r.scope==='string'?r.scope.split(/\s+/).includes(GD_RO):true; }
+async function gdRememberAccount(){ if(sync.gdEmail) return; try{ const r=await (await fetch(GD_API+'/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+gd.token}})).json(); const m=r?.user?.emailAddress; if(m){ sync.gdEmail=m; saveSyncState(); updateSyncUi(); } }catch(e){} }
+// Nach jeder Erneuerung sofort abgleichen und nach Handy-Scans schauen.
+function gdAfterRenew(){ if(sync.backend!=='gdrive') return; syncCheck('renew'); if(typeof handyCheck==='function'){ handyLast=0; handyCheck('renew'); } }
+async function gdRenew(reason){ return gdToken(true,true); } // auch wenn das alte Token noch kurz gilt
+async function gdFetch(url,opt){ opt=opt||{};
+  for(let attempt=0;attempt<2;attempt++){
+    let t; try{ t=await gdToken(userActive()); }catch(e){ updateSyncUi(); throw e.code==='expired'?e:gdExpiredErr(); }
+    const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
+    if(r.status===401){ if(gd.token===t){ gd.token=null; gd.exp=0; } if(attempt===0&&userActive()) continue; /* Klick aktiv → erneuern, genau einmal wiederholen */ updateSyncUi(); throw gdExpiredErr(); }
+    if(!r.ok) throw new Error('Google Drive meldet Fehler '+r.status); return r; }
+  throw gdExpiredErr();
+}
+// Nächster Klick irgendwo auf der Seite erneuert eine abgelaufene/bald ablaufende Anmeldung.
+document.addEventListener('pointerdown',e=>{
+  if(sync.backend!=='gdrive'||!gdAvailable()||gd.renewing||!gd.client) return;
+  if(e.target.closest?.('[data-gdlogin],[data-sync="gdrive"],[data-sync="disconnect"]')) return;
+  if(!(gd.armed||(gd.lastOk&&!gdValid()))) return; if(gd.lastErr&&Date.now()-gd.lastTry<30000) return; // nach einem Fehlschlag nicht bei jedem Klick neu versuchen
+  gdRenew('click').catch(()=>{});
+},true);
 async function gdFindFile(){ if(gd.fileId) return gd.fileId; const q=encodeURIComponent("name='"+SYNC_FILE+"' and trashed=false");
   const r=await (await gdFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)')).json(); gd.fileId=r.files?.[0]?.id||null; return gd.fileId; }
 const gdriveBackend={kind:'gdrive',label:()=>'Google Drive: '+SYNC_FILE,
@@ -2772,9 +3034,10 @@ const gdriveBackend={kind:'gdrive',label:()=>'Google Drive: '+SYNC_FILE,
     if(id){ await gdFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:t}); return; }
     const b='pk'+Date.now().toString(36), body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:SYNC_FILE,mimeType:'application/json'})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+t+'\r\n--'+b+'--';
     const r=await (await gdFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json(); gd.fileId=r.id||null; }};
-async function gdConnect(){ try{ await gdLoadScript(); await gdToken(true); sync.backend='gdrive'; sync.lastSyncAt=''; saveSyncState(); updateSyncUi(); await syncCheck('connect'); handyCheck('connect'); }catch(e){ showModal('<h2>Google Drive</h2><p>'+esc(e.message)+'</p>'); } }
+async function gdConnect(){ try{ await gdLoadScript(); const first=sync.backend!=='gdrive'; await gdToken(true); if(first){ sync.backend='gdrive'; sync.lastSyncAt=''; } saveSyncState(); updateSyncUi(); await syncCheck('connect'); handyLast=0; handyCheck('connect'); }
+  catch(e){ updateSyncUi(); showModal('<h2>Google Drive</h2><p>'+esc(e.message)+'</p>'+(e.code==='popup_failed_to_open'?'<p class="muted">Bitte Pop-ups für diese Seite erlauben (Symbol rechts in der Adresszeile) und nochmal auf „Neu anmelden“ klicken.</p>':'')); } }
 function activeBackend(){
-  if(sync.backend==='gdrive') return gd.token?gdriveBackend:null;
+  if(sync.backend==='gdrive') return gdValid()||(userActive()&&gdAvailable())?gdriveBackend:null;
   if(sync.backend==='test'&&window.__pkTestBackend) return window.__pkTestBackend;
   return syncHandle&&syncPerm==='granted'?fileBackend:null;
 }
@@ -2787,7 +3050,8 @@ function syncStatusText(){
     case 'dirty': return 'Änderungen werden gleich gespeichert …';
     case 'newer': return 'Neuer Stand von einem anderen Gerät wartet – bitte entscheiden';
     case 'conflict': return 'Beide Geräte haben Änderungen – bitte entscheiden';
-    case 'perm': return 'Sync-Datei muss einmal bestätigt werden';
+    case 'perm': return sync.backend==='gdrive'?'Google Drive: bitte „Mit Google verbinden“':'Sync-Datei muss einmal bestätigt werden';
+    case 'expired': return 'Google-Anmeldung abgelaufen – „Neu anmelden“ klicken';
     case 'error': return 'Fehler: '+syncMsg;
     case 'paused': return 'Automatisch speichern ist aus';
     default: return 'Nicht verbunden';
@@ -2795,14 +3059,15 @@ function syncStatusText(){
 }
 function updateSyncUi(){
   const b=$('#syncBtn'); if(!b) return;
-  const st=syncPending?(syncState==='conflict'?'conflict':'newer'):syncState;
+  const st=syncPending?(syncState==='conflict'?'conflict':'newer'):(sync.backend==='gdrive'&&gdAvailable()&&!gdValid()&&syncState!=='busy'?'expired':syncState);
   b.dataset.state=st; b.title='Sync: '+syncStatusText();
   const ban=$('#syncBanner');
-  if(ban){ const need=(syncPerm==='prompt'&&syncHandle&&sync.backend!=='gdrive')||!!syncPending;
+  const gdNeed=sync.backend==='gdrive'&&gdAvailable()&&!gdValid()&&!gd.renewing;
+  if(ban){ const need=(syncPerm==='prompt'&&syncHandle&&sync.backend!=='gdrive')||!!syncPending||gdNeed;
     ban.classList.toggle('hidden',!need);
-    if(need) ban.innerHTML=syncPending?'<span>☁ '+(syncState==='conflict'?'Beide Geräte haben Änderungen.':'Neuer Stand auf einem anderen Gerät.')+'</span><button class="btn" id="syncBanBtn">Ansehen …</button>'
+    if(need) ban.innerHTML=!syncPending&&gdNeed?'<span>☁ Google Drive: '+(gd.lastOk?'Die Anmeldung ist abgelaufen.':'Du warst mit Google angemeldet.')+' Mit einem Klick wieder verbinden – dann laufen Sync und 📱 Handy-Scans.'+(gd.lastErr?' <span class="muted">('+esc(gd.lastErr)+')</span>':'')+'</span><button class="btn" id="syncBanBtn" data-gdlogin>Mit Google verbinden</button>':syncPending?'<span>☁ '+(syncState==='conflict'?'Beide Geräte haben Änderungen.':'Neuer Stand auf einem anderen Gerät.')+'</span><button class="btn" id="syncBanBtn">Ansehen …</button>'
       :'<span>☁ Sync-Datei „'+esc(syncHandle?.name||SYNC_FILE)+'“ wieder verbinden? (Der Browser fragt nach jedem Neustart einmal nach.)</span><button class="btn" id="syncBanBtn">Verbinden</button>';
-    const bb=$('#syncBanBtn'); if(bb) bb.onclick=()=>syncPending?syncDecide():syncReauth(); }
+    const bb=$('#syncBanBtn'); if(bb) bb.onclick=()=>syncPending?syncDecide():gdNeed?gdConnect():syncReauth(); }
   const dlg=$('#syncDlg'); if(dlg&&!dlg.dataset.busy) drawSyncDlg(dlg);
 }
 async function syncAttachHandle(h,isNew){
@@ -2826,14 +3091,14 @@ async function syncReauth(){
   if(syncPerm==='granted'){ setSyncState('ok'); syncCheck('reauth'); } else setSyncState('perm');
 }
 async function syncDisconnect(){
-  syncHandle=null; syncPerm='none'; syncPending=null; gd.token=null; gd.fileId=null; if(typeof handyPending!=='undefined'){ handyPending=null; updateHandyUi(); }
+  syncHandle=null; syncPerm='none'; syncPending=null; gd.token=null; gd.exp=0; gd.fileId=null; gd.armed=false; gd.lastOk=0; clearTimeout(gd.timer); sync.gdEmail=''; if(typeof handyPending!=='undefined'){ handyPending=null; updateHandyUi(); }
   sync.backend=''; sync.fileName=''; sync.lastSyncAt=''; saveSyncState();
   try{ await idbDel('syncFile'); }catch(e){}
   setSyncState('off');
 }
 async function syncInit(){
   updateSyncUi();
-  if(sync.backend==='gdrive'){ setSyncState('perm'); return; }
+  if(sync.backend==='gdrive'){ setSyncState('perm'); if(gdAvailable()) gdLoadScript().then(()=>{ gdClient(); updateSyncUi(); }).catch(e=>{ gd.lastErr=e.message; updateSyncUi(); }); return; }
   if(!fsSupported()||sync.backend!=='file') return;
   try{ syncHandle=await idbGet('syncFile'); }catch(e){ syncHandle=null; }
   if(!syncHandle){ setSyncState('off'); return; }
@@ -2841,7 +3106,7 @@ async function syncInit(){
   if(syncPerm==='granted') await syncCheck('start'); else setSyncState('perm');
 }
 async function syncCheck(reason){
-  const be=activeBackend(); if(!be||syncBusy||syncPending) return false;
+  const be=activeBackend(); if(!be){ if(sync.backend==='gdrive'&&gdAvailable()) setSyncState('expired'); return false; } if(syncBusy||syncPending) return false;
   syncBusy=true; setSyncState('busy');
   let remote=null, dirty=false;
   try{
@@ -2852,7 +3117,7 @@ async function syncCheck(reason){
     if(remote.hash&&remote.hash===localHash){ sync.lastSyncAt=remote.savedAt; sync.lastHash=localHash; sync.lastOkAt=Date.now(); saveSyncState(); setSyncState('ok'); return true; }
     if(!sync.lastSyncAt&&!hasLocalData()){ dirty=false; }
     else if(!sync.lastSyncAt) dirty=true;
-  }catch(e){ setSyncState('error',e.message||String(e)); return false; }
+  }catch(e){ if(e.code==='expired') setSyncState('expired'); else setSyncState('error',e.message||String(e)); return false; }
   finally{ syncBusy=false; }
   syncPending=remote; setSyncState(dirty?'conflict':'newer');
   return syncResolve(remote,{dirty,source:be});
@@ -2938,7 +3203,8 @@ function drawSyncDlg(dlg){
     '<div class="row"><button type="button" class="btn sec" data-sync="save">Sync-Datei speichern</button>'+(canShareFile()?'<button type="button" class="btn sec" data-sync="share">Sync-Datei teilen … (z. B. in Google Drive)</button>':'')+'<button type="button" class="btn sec" data-sync="load">Sync-Datei laden …</button></div>'+
     (syncUndo?'<p><button type="button" class="btn sec" data-sync="undo">↶ Letztes Laden rückgängig</button></p>':'')+'</div>'+
     '<div class="syncbox"><h3>3. Direkt mit Google anmelden</h3>'+(gdAvailable()?
-      (sync.backend==='gdrive'?'<p>Verbunden mit Google Drive.</p><div class="row">'+(gd.token?'<button type="button" class="btn" data-sync="now">Jetzt abgleichen</button><button type="button" class="btn sec" data-sync="handy">📱 Handy-Scans suchen</button>':'<button type="button" class="btn" data-sync="gdrive">Neu anmelden</button>')+'<button type="button" class="btn sec" data-sync="disconnect">Abmelden</button></div>'
+      (sync.backend==='gdrive'?(gdValid()?'<p class="gdstate ok">✓ <b>Verbunden</b> mit Google Drive'+(sync.gdEmail?' ('+esc(sync.gdEmail)+')':'')+'. Die Anmeldung wird vor Ablauf automatisch erneuert.</p>'+(gd.readonly===false?'<p class="gdstate exp">⚠ Für 📱 Handy-Scans fehlt die Erlaubnis „Google Drive-Dateien ansehen“. Klick auf „Handy-Ordner freigeben“ und setz bei Google das Häkchen dort.</p>':'')+'<div class="row"><button type="button" class="btn" data-sync="now">Jetzt abgleichen</button>'+(gd.readonly===false?'<button type="button" class="btn" data-sync="consent" data-gdlogin>Handy-Ordner freigeben</button>':'')+'<button type="button" class="btn sec" data-sync="handy">📱 Handy-Scans suchen</button>'
+        :'<p class="gdstate exp">⚠ <b>Abgelaufen</b> – die Google-Anmeldung gilt nur ca. 1 Stunde'+(sync.gdEmail?' ('+esc(sync.gdEmail)+')':'')+'. Ein Klick auf „Neu anmelden“ verbindet wieder, meist ohne erneute Rückfrage.'+(gd.lastErr?'<br><span class="muted">Letzter Versuch: '+esc(gd.lastErr)+'</span>':'')+'</p><div class="row"><button type="button" class="btn" data-sync="gdrive" data-gdlogin>'+(gd.renewing?'Verbinde …':'Neu anmelden')+'</button>')+'<button type="button" class="btn sec" data-sync="disconnect">Abmelden</button></div>'
         :'<div class="row"><button type="button" class="btn" data-sync="gdrive">Mit Google Drive anmelden</button></div>')
       :'<p class="muted">Noch nicht eingerichtet. Dafür müsste die Seite im Internet liegen (https-Adresse) und bei Google ein kostenloses „Cloud-Projekt“ angelegt werden. Anleitung: ANLEITUNG.md, Abschnitt „Sync“. Teil 1 und 2 funktionieren ohne das.</p>')+'</div>'+
     '<div style="text-align:right;margin-top:10px"><button type="button" class="btn" data-sync="close">Schließen</button></div>'+
@@ -2959,6 +3225,7 @@ function drawSyncDlg(dlg){
     if(a==='load'){ q('#syncFileIn').click(); return; }
     if(a==='undo'){ if(syncUndoNow()) toast('Vorheriger Stand wiederhergestellt.'); drawSyncDlg(dlg); return; }
     if(a==='gdrive'){ gdConnect(); return; }
+    if(a==='consent'){ try{ await gdToken(true,true,true); if(!gd.readonly) toast('Ohne das Häkchen kann die Seite die Handy-Scans nicht sehen.'); }catch(e){ showModal('<h2>Google Drive</h2><p>'+esc(e.message)+'</p>'); } return; }
     if(a==='handy'){ handySnooze.clear(); handyLast=0; const r=await handyCheck('manual'); if(!r) toast('Keine neuen Handy-Scans in Google Drive.'); else dlg.remove(); return; }
   });
 }
@@ -2972,12 +3239,16 @@ function openSyncDlg(){
 // Die App lädt jede Sendung als CSV mit appProperties.pkUpload=1 hoch (gleiches Google-Projekt, Scope drive.file).
 // Nach dem Hinzufügen wird die Datei in Drive markiert (pkImported=1), umbenannt („importiert_…“) und in den Unterordner
 // „Importiert“ verschoben. Zusätzlich merkt sich dieser Browser die Datei-IDs – so wird nichts doppelt gezählt.
-const GD_API='https://www.googleapis.com/drive/v3', LS_HANDY='pkHandyImport.v1', HANDY_DONE_FOLDER='Importiert';
-let handy=Object.assign({ids:{}},loadJson(LS_HANDY)||{}); if(!handy.ids||typeof handy.ids!=='object') handy.ids={};
+const LS_HANDY='pkHandyImport.v1', HANDY_DONE_FOLDER='Importiert';
+function loadHandy(){ const h=Object.assign({ids:{}},loadJson(LS_HANDY)||{}); if(!h.ids||typeof h.ids!=='object') h.ids={}; return h; }
+let handy=loadHandy();
+// Eintrag {at, undone?}: übernommen, wenn vorhanden und nicht rückgängig gemacht. Zusammenführen: der jüngere Stand gilt.
+const handyImported=id=>{ const e=handy.ids[id]; return !!(e&&!e.undone); };
+function mergeHandyIds(a,b){ const out={...(a||{})}; for(const [id,e] of Object.entries(b||{})){ const p=out[id], t=x=>Math.max(Number(x?.at)||0,Number(x?.undone)||0); if(!p||t(e)>t(p)) out[id]=e; } return out; }
 let handyPending=null, handyBusy=false, handyLast=0, handyUndo=null, handyDone=null;
 const handySnooze=new Set(), handyCache=new Map();
-function saveHandy(){ try{ localStorage.setItem(LS_HANDY,JSON.stringify(handy)); }catch(e){} }
-const gdReady=()=>!!(gd.token&&Date.now()<gd.exp-60000);
+function saveHandy(){ try{ localStorage.setItem(LS_HANDY,JSON.stringify(handy)); }catch(e){} if(typeof window.__pkSyncChange==='function') window.__pkSyncChange(LS_HANDY); }
+const gdReady=()=>gdValid();
 const gdQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 async function gdJson(url,opt){ return (await gdFetch(url,opt)).json(); }
 async function gdFolder(name,parent){
@@ -2987,9 +3258,24 @@ async function gdFolder(name,parent){
   return c.id;
 }
 async function handyList(){
-  const q=encodeURIComponent("appProperties has { key='pkUpload' and value='1' } and trashed=false");
-  const r=await gdJson(GD_API+'/files?q='+q+'&orderBy=createdTime&pageSize=100&fields=files(id,name,parents,createdTime,appProperties)');
-  return (r.files||[]).filter(f=>f&&f.id&&f.appProperties?.pkImported!=='1'&&!handy.ids[f.id]);
+  const F='application/vnd.google-apps.folder', fields='files(id,name,parents,createdTime,mimeType,appProperties)', seen=new Map();
+  // 1) Uploads mit App-Kennung (klappt, wenn Google App und Seite als dieselbe App behandelt)
+  try{ const q=encodeURIComponent("appProperties has { key='pkUpload' and value='1' } and trashed=false");
+    for(const f of (await gdJson(GD_API+'/files?q='+q+'&orderBy=createdTime&pageSize=100&fields='+fields)).files||[]) seen.set(f.id,f); }catch(e){ if(e.code==='expired') throw e; }
+  // 2) Mit Leserecht: alle CSV-Dateien „Handy-Scans_…“ direkt in einem Ordner „Handy-Uploads“ (unabhängig davon, wer sie angelegt hat)
+  if(gd.readonly!==false){
+    const fq=encodeURIComponent("name='Handy-Uploads' and mimeType='"+F+"' and trashed=false");
+    for(const d of (await gdJson(GD_API+'/files?q='+fq+'&fields=files(id,name)')).files||[]){
+      const q=encodeURIComponent("'"+gdQ(d.id)+"' in parents and trashed=false and mimeType!='"+F+"'");
+      for(const f of (await gdJson(GD_API+'/files?q='+q+'&orderBy=createdTime&pageSize=200&fields='+fields)).files||[]) if(/^Handy-Scans_.*\.csv$/i.test(f.name||'')&&!seen.has(f.id)) seen.set(f.id,f);
+    }
+  }
+  return [...seen.values()].filter(f=>f&&f.id&&f.appProperties?.pkImported!=='1'&&!/^importiert_/i.test(f.name||'')&&!handyImported(f.id)).sort((a,b)=>String(a.createdTime).localeCompare(String(b.createdTime)));
+}
+// Vor dem Hinzufügen: Liste der übernommenen Dateien aus der Sync-Datei holen (anderes Gerät war evtl. schneller)
+async function handyPullLedger(){
+  if(sync.backend!=='gdrive') return;
+  try{ const r=await gdriveBackend.read(); const o=parseSyncText(r.text); const ids=o?.stores?.handy?.ids; if(ids){ handy.ids=mergeHandyIds(handy.ids,ids); try{ localStorage.setItem(LS_HANDY,JSON.stringify(handy)); }catch(e){} } }catch(e){ if(e.code==='expired') throw e; }
 }
 async function handyCheck(reason){
   if(!gdReady()||handyBusy) return null;
@@ -2997,13 +3283,16 @@ async function handyCheck(reason){
   handyBusy=true; handyLast=Date.now();
   try{
     const out=[];
-    for(const f of await handyList()){
+    let list=await handyList();
+    if(list.length&&sync.backend==='gdrive'){ await handyPullLedger(); list=list.filter(f=>!handyImported(f.id)); } // anderes Gerät hat sie evtl. schon übernommen
+    for(const f of list){
       if(handySnooze.has(f.id)) continue;
       let cards=handyCache.get(f.id);
       if(!cards){ const t=await (await gdFetch(GD_API+'/files/'+encodeURIComponent(f.id)+'?alt=media')).text();
         try{ cards=toCards(parseCsv(t)); }catch(e){ cards=[]; console.warn('Handy-Datei nicht lesbar',f.name,e); } handyCache.set(f.id,cards); }
       if(cards.length) out.push({id:f.id,name:f.name,parents:f.parents||[],created:f.createdTime||'',cards,entries:cards.length,pieces:sum(cards,c=>c.qty)});
     }
+    if(!gd.token) return null; // inzwischen abgemeldet
     handyPending=out.length?out:null; updateHandyUi(); return handyPending;
   }catch(e){ console.warn('Handy-Uploads prüfen',e); return null; }
   finally{ handyBusy=false; }
@@ -3026,13 +3315,19 @@ function updateHandyUi(){
 }
 function handyLater(){ for(const f of handyPending||[]) handySnooze.add(f.id); handyPending=null; updateHandyUi(); toast('Okay – die Handy-Scans bleiben in Google Drive. Unter „☁ Sync“ kannst du sie jederzeit holen.'); }
 async function handyMark(f,cur){
-  const par=(cur.parents||[])[0]||null; let to=null;
-  if(par){ try{ to=await gdFolder(HANDY_DONE_FOLDER,par); }catch(e){ to=null; } }
-  await gdFetch(GD_API+'/files/'+encodeURIComponent(f.id)+(to?'?addParents='+encodeURIComponent(to)+'&removeParents='+encodeURIComponent(par):''),{method:'PATCH',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({name:/^importiert_/.test(cur.name)?cur.name:'importiert_'+cur.name,appProperties:{pkImported:'1',pkImportedAt:new Date().toISOString(),pkImportedBy:sync.deviceName||''}})});
-  return {id:f.id,name:cur.name,from:to?par:null,to,cards:f.cards,pieces:f.pieces,entries:f.entries};
+  const m={id:f.id,name:cur.name,from:null,to:null,marked:false,cards:f.cards,pieces:f.pieces,entries:f.entries};
+  // Markieren/Verschieben klappt nur, wenn die Seite die Datei ändern darf. Sonst genügt die Liste (wird mit synchronisiert).
+  try{ const par=(cur.parents||[])[0]||null; let to=null;
+    if(par){ try{ to=await gdFolder(HANDY_DONE_FOLDER,par); }catch(e){ to=null; } }
+    const go=async move=>gdFetch(GD_API+'/files/'+encodeURIComponent(f.id)+(move?'?addParents='+encodeURIComponent(to)+'&removeParents='+encodeURIComponent(par):''),{method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:/^importiert_/.test(cur.name)?cur.name:'importiert_'+cur.name,appProperties:{pkImported:'1',pkImportedAt:new Date().toISOString(),pkImportedBy:sync.deviceName||''}})});
+    try{ await go(!!to); m.from=to?par:null; m.to=to; }catch(e){ if(e.code==='expired'||!to) throw e; await go(false); }
+    m.marked=true;
+  }catch(e){ if(e.code==='expired') throw e; }
+  return m;
 }
 async function handyUnmark(m){
+  if(!m.marked) return;
   await gdFetch(GD_API+'/files/'+encodeURIComponent(m.id)+(m.to&&m.from?'?addParents='+encodeURIComponent(m.from)+'&removeParents='+encodeURIComponent(m.to):''),{method:'PATCH',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name:m.name,appProperties:{pkImported:null,pkImportedAt:null,pkImportedBy:null}})});
 }
@@ -3041,9 +3336,11 @@ async function handyAdd(){
   handyBusy=true; const btn=$('#handyAdd'); if(btn){ btn.disabled=true; btn.textContent='Wird hinzugefügt …'; }
   const prev=data, marked=[]; let committed=false;
   try{
+    await handyPullLedger();
     for(const f of list){
       // kurz vorher nochmal prüfen – vielleicht hat ein anderes Gerät die Datei schon übernommen
-      const cur=await gdJson(GD_API+'/files/'+encodeURIComponent(f.id)+'?fields=id,name,parents,trashed,appProperties');
+      if(handyImported(f.id)) continue;
+      let cur; try{ cur=await gdJson(GD_API+'/files/'+encodeURIComponent(f.id)+'?fields=id,name,parents,trashed,appProperties'); }catch(e){ if(e.code==='expired') throw e; cur={id:f.id,name:f.name,parents:f.parents}; }
       if(cur.trashed||cur.appProperties?.pkImported==='1') continue; // die Drive-Markierung genügt; wird sie dort rückgängig gemacht, darf die Datei hier wieder erscheinen
       marked.push(await handyMark(f,cur));
     }
@@ -3057,7 +3354,7 @@ async function handyAdd(){
     const pieces=sum(marked,m=>m.pieces);
     handyUndo={prev,after:data,marked,incoming}; handyDone={pieces}; handyPending=null; updateHandyUi(); refreshAll();
     showModal('<h2>📱 Neue Scans vom Handy hinzugefügt</h2><p>'+num(merged.newEntries)+' neue Karteneinträge ('+num(merged.addedPieces)+' Karten).</p><p>Bei '+num(merged.increasedEntries)+' vorhandenen Einträgen wurde die Anzahl um insgesamt '+num(merged.increasedPieces)+' erhöht.</p>'+
-      '<p class="muted">Die Datei'+(marked.length>1?'en wurden':' wurde')+' in Google Drive in den Ordner „Pokemon-Sammlung/Handy-Uploads/'+HANDY_DONE_FOLDER+'“ verschoben und '+(marked.length>1?'werden':'wird')+' nicht noch einmal angeboten.</p>'+
+      '<p class="muted">'+(marked.every(m=>m.to)?'Die Datei'+(marked.length>1?'en wurden':' wurde')+' in Google Drive in den Ordner „Pokemon-Sammlung/Handy-Uploads/'+HANDY_DONE_FOLDER+'“ verschoben und '+(marked.length>1?'werden':'wird')+' nicht noch einmal angeboten.':'Die Seite merkt sich die übernommenen Dateien (auch für deine anderen Geräte über ☁ Sync) und bietet sie nicht noch einmal an. Die Dateien bleiben im Drive-Ordner „Handy-Uploads“ liegen.')+'</p>'+
       '<p><button type="button" class="btn sec" id="handyUndoModal">↶ Rückgängig</button></p>');
     const u=$('#handyUndoModal'); if(u) u.onclick=async()=>{ if(await handyUndoNow()) $('#modal').classList.add('hidden'); };
     if($('#online')?.checked) loadOnline();
@@ -3082,7 +3379,7 @@ async function handyUndoNow(){
     if(!ok) return false;
     handyUndo=null; handyDone=null; selected.clear(); lastDeletion=null;
     let driveOk=true;
-    for(const m of u.marked){ delete handy.ids[m.id]; try{ await handyUnmark(m); }catch(e){ driveOk=false; } }
+    for(const m of u.marked){ handy.ids[m.id]={...(handy.ids[m.id]||{}),undone:Date.now()}; try{ await handyUnmark(m); }catch(e){ driveOk=false; } }
     saveHandy(); handyBusy=false; handyLast=0;
     if(!driveOk) showModal('<h2>Rückgängig gemacht</h2><p>Die Karten wurden aus den Doppelten entfernt. In Google Drive konnte die Markierung aber nicht zurückgesetzt werden (Internet?). Die Datei liegt im Ordner „'+HANDY_DONE_FOLDER+'“ – du kannst sie dort herunterladen und über „Datei wählen …“ hinzufügen.</p>');
     else toast('Rückgängig: Die Handy-Scans sind wieder in Google Drive bereit.');
@@ -3102,9 +3399,966 @@ refreshAll();
 if(data&&online()) loadOnline();
 syncInit();
 updateGradedNav();
+
+// ======================================================================
+// ---------- Webcam- & Handy-Scanner ----------
+const SCAN_DB_NAME='pkScanFpDB', SCAN_DB_STORE='sets', LS_SCAN_SET='pkScanSet.v1';
+const SCAN_FP_W=48, SCAN_FP_H=64, SCAN_GX=12, SCAN_GY=16;
+const scanFpMem=new Map(); // setId -> { at, cards:[{lid,name,img,tcgId,col:Float32Array,grad:Float32Array}] }
+let scanStream=null, scanRaf=0, scanRunning=false, scanRot=0, scanMirror=false;
+let scanFacing='environment', scanDeviceId='';
+let scanSetId=localStorage.getItem(LS_SCAN_SET)||'';
+let scanShots=[];   // [{id, dataUrl, addedAt}]
+let scanResults=[]; // [{shotId, dataUrl, lid, name, img, tcgId, score, rot180, alts:[...], variant, qty}]
+let scanShotSeq=1, scanEvaluating=false, scanBgCount=0;
+let scanCurVariant='Normal'; // Variante, die neue Fotos bekommen („Jetzt kommen:“)
+let scanAutoInst=null, scanAudioCtx=null;
+const scanWorkCv=document.createElement('canvas'); scanWorkCv.width=SCAN_FP_W; scanWorkCv.height=SCAN_FP_H;
+const scanWorkCx=scanWorkCv.getContext('2d',{willReadFrequently:true});
+const scanMotionCv=document.createElement('canvas'); scanMotionCv.width=24; scanMotionCv.height=32;
+const scanMotionCx=scanMotionCv.getContext('2d',{willReadFrequently:true});
+
+function scanOpenDb(){
+  return new Promise(res=>{
+    if(typeof indexedDB==='undefined') return res(null);
+    try{
+      const req=indexedDB.open(SCAN_DB_NAME,1);
+      req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains(SCAN_DB_STORE)) db.createObjectStore(SCAN_DB_STORE,{keyPath:'id'}); };
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>res(null);
+    }catch(e){ res(null); }
+  });
+}
+async function scanDbGet(setId){
+  const db=await scanOpenDb(); if(!db) return null;
+  return new Promise(res=>{
+    try{
+      const tx=db.transaction(SCAN_DB_STORE,'readonly');
+      const r=tx.objectStore(SCAN_DB_STORE).get(setId);
+      r.onsuccess=()=>res(r.result||null);
+      r.onerror=()=>res(null);
+    }catch(e){ res(null); }
+  });
+}
+async function scanDbPut(setId,rec){
+  const db=await scanOpenDb(); if(!db) return false;
+  return new Promise(res=>{
+    try{
+      const tx=db.transaction(SCAN_DB_STORE,'readwrite');
+      tx.objectStore(SCAN_DB_STORE).put({id:setId,...rec});
+      tx.oncomplete=()=>res(true);
+      tx.onerror=()=>res(false);
+    }catch(e){ res(false); }
+  });
+}
+
+// Beleuchtungstoleranter visueller Fingerabdruck über den inneren Kartenbereich (~7% Rand ignoriert)
+function scanComputeFp(rgba,w,h){
+  const mx=Math.max(1,Math.round(w*0.07)), my=Math.max(1,Math.round(h*0.07));
+  const iw=Math.max(SCAN_GX,w-2*mx), ih=Math.max(SCAN_GY,h-2*my);
+  const nCells=SCAN_GX*SCAN_GY;
+  const rArr=new Float32Array(nCells), gArr=new Float32Array(nCells), bArr=new Float32Array(nCells);
+  for(let gy=0;gy<SCAN_GY;gy++){
+    const y0=my+Math.floor(gy*ih/SCAN_GY), y1=Math.max(y0+1,my+Math.floor((gy+1)*ih/SCAN_GY));
+    for(let gx=0;gx<SCAN_GX;gx++){
+      const x0=mx+Math.floor(gx*iw/SCAN_GX), x1=Math.max(x0+1,mx+Math.floor((gx+1)*iw/SCAN_GX));
+      let sr=0,sg=0,sb=0,cnt=0;
+      for(let y=y0;y<y1;y++){
+        let off=(y*w+x0)*4;
+        for(let x=x0;x<x1;x++,off+=4){ sr+=rgba[off]; sg+=rgba[off+1]; sb+=rgba[off+2]; cnt++; }
+      }
+      const ci=gy*SCAN_GX+gx;
+      rArr[ci]=sr/cnt; gArr[ci]=sg/cnt; bArr[ci]=sb/cnt;
+    }
+  }
+  // Pro Kanal Z-Score-Normalisierung -> tolerant gegen Helligkeit & Weißabgleich/Farbstich
+  const normCh=arr=>{
+    let mean=0; for(let i=0;i<arr.length;i++) mean+=arr[i]; mean/=arr.length;
+    let varS=0; for(let i=0;i<arr.length;i++){ const d=arr[i]-mean; varS+=d*d; }
+    const std=Math.sqrt(varS/arr.length)||1;
+    for(let i=0;i<arr.length;i++) arr[i]=(arr[i]-mean)/std;
+  };
+  normCh(rArr); normCh(gArr); normCh(bArr);
+  const col=new Float32Array(nCells*3);
+  let cNorm=0;
+  for(let i=0;i<nCells;i++){ col[i*3]=rArr[i]; col[i*3+1]=gArr[i]; col[i*3+2]=bArr[i]; cNorm+=rArr[i]*rArr[i]+gArr[i]*gArr[i]+bArr[i]*bArr[i]; }
+  cNorm=Math.sqrt(cNorm)||1;
+  for(let i=0;i<col.length;i++) col[i]/=cNorm;
+
+  // Helligkeits-Gradienten-Grid (24x32 -> 12x16 gx, gy) für Form & Artwork-Struktur
+  const lw=SCAN_GX*2, lh=SCAN_GY*2;
+  const lum=new Float32Array(lw*lh);
+  for(let j=0;j<lh;j++){
+    const y0=my+Math.floor(j*ih/lh), y1=Math.max(y0+1,my+Math.floor((j+1)*ih/lh));
+    for(let i=0;i<lw;i++){
+      const x0=mx+Math.floor(i*iw/lw), x1=Math.max(x0+1,mx+Math.floor((i+1)*iw/lw));
+      let sl=0,cnt=0;
+      for(let y=y0;y<y1;y++){
+        let off=(y*w+x0)*4;
+        for(let x=x0;x<x1;x++,off+=4){ sl+=0.299*rgba[off]+0.587*rgba[off+1]+0.114*rgba[off+2]; cnt++; }
+      }
+      lum[j*lw+i]=sl/cnt;
+    }
+  }
+  const grad=new Float32Array(nCells*2);
+  let gNorm=0;
+  for(let gy=0;gy<SCAN_GY;gy++){
+    for(let gx=0;gx<SCAN_GX;gx++){
+      let sgx=0,sgy=0;
+      for(let dy=0;dy<2;dy++){
+        const y=gy*2+dy, ym=Math.max(0,y-1), yp=Math.min(lh-1,y+1);
+        for(let dx=0;dx<2;dx++){
+          const x=gx*2+dx, xm=Math.max(0,x-1), xp=Math.min(lw-1,x+1);
+          sgx+=lum[y*lw+xp]-lum[y*lw+xm];
+          sgy+=lum[yp*lw+x]-lum[ym*lw+x];
+        }
+      }
+      const ci=(gy*SCAN_GX+gx)*2;
+      grad[ci]=sgx; grad[ci+1]=sgy;
+      gNorm+=sgx*sgx+sgy*sgy;
+    }
+  }
+  gNorm=Math.sqrt(gNorm)||1;
+  for(let i=0;i<grad.length;i++) grad[i]/=gNorm;
+  return {col,grad};
+}
+function scanFpFromCanvas(src,rot180){
+  scanWorkCx.save();
+  scanWorkCx.clearRect(0,0,SCAN_FP_W,SCAN_FP_H);
+  if(rot180){ scanWorkCx.translate(SCAN_FP_W,SCAN_FP_H); scanWorkCx.rotate(Math.PI); }
+  scanWorkCx.drawImage(src,0,0,SCAN_FP_W,SCAN_FP_H);
+  scanWorkCx.restore();
+  return scanComputeFp(scanWorkCx.getImageData(0,0,SCAN_FP_W,SCAN_FP_H).data,SCAN_FP_W,SCAN_FP_H);
+}
+function scanCompareFp(a,b){
+  if(!a||!b) return 0;
+  let dc=0, dg=0;
+  const ac=a.col, bc=b.col, ag=a.grad, bg=b.grad;
+  for(let i=0;i<ac.length;i++) dc+=ac[i]*bc[i];
+  for(let i=0;i<ag.length;i++) dg+=ag[i]*bg[i];
+  return 0.62*dc+0.38*dg;
+}
+function scanMatchFp(fp0,fp180,refs){
+  const scored=[];
+  for(const r of refs){
+    const s0=scanCompareFp(fp0,r);
+    const s180=fp180?scanCompareFp(fp180,r):-1;
+    const rot180=s180>s0;
+    const score=rot180?s180:s0;
+    scored.push({ref:r,score,pct:Math.round(Math.max(0,Math.min(100,score*100))),rot180});
+  }
+  scored.sort((a,b)=>b.score-a.score);
+  return scored;
+}
+
+// Auto-Scan Stabilitäts- & Kartenwechsel-Erkennung (testbar & deterministisch)
+function createAutoScanner(opts){
+  const sensMap={low:{motion:4.5,bg:18,card:20},med:{motion:7.0,bg:13,card:15},high:{motion:10.5,bg:10,card:11}};
+  const cfg=Object.assign({sensitivity:'med',holdMs:400,cooldownMs:800},opts||{});
+  let bg=null, prev=null, lastCap=null, steadyMs=0, lastTs=0, lastCapTs=-1e9, armed=true, sawMotion=false;
+  const toLuma=rgba=>{
+    const n=rgba.length>>2, out=new Uint8Array(n);
+    for(let i=0,p=0;i<n;i++,p+=4) out[i]=(rgba[p]*77+rgba[p+1]*150+rgba[p+2]*29)>>8;
+    return out;
+  };
+  const diffLuma=(a,b)=>{
+    if(!a||!b||a.length!==b.length) return 255;
+    let s=0; for(let i=0;i<a.length;i++) s+=Math.abs(a[i]-b[i]);
+    return s/a.length;
+  };
+  const th=()=>sensMap[cfg.sensitivity]||sensMap.med;
+  return {
+    configure(next){ Object.assign(cfg,next||{}); },
+    setBackground(rgba){ bg=toLuma(rgba); armed=true; steadyMs=0; },
+    hasBackground(){ return !!bg; },
+    reset(){ prev=null; lastCap=null; steadyMs=0; lastTs=0; armed=true; sawMotion=false; },
+    step(rgba,now){
+      const t=th(), lum=toLuma(rgba);
+      const dt=lastTs?Math.max(0,Math.min(250,now-lastTs)):33;
+      lastTs=now;
+      const mot=prev?diffLuma(prev,lum):255;
+      prev=lum;
+      const bgD=bg?diffLuma(bg,lum):999;
+      // Wenn Hintergrund wieder leer sichtbar -> Scanner für nächste Karte scharfschalten
+      if(bg&&bgD<t.bg*0.72){
+        armed=true; sawMotion=false; steadyMs=0;
+        return {trigger:false,state:'empty',motion:mot,bgDiff:bgD};
+      }
+      if(mot>t.motion*2.4){ sawMotion=true; }
+      if(mot<=t.motion){
+        steadyMs+=dt;
+      }else{
+        steadyMs=0;
+        return {trigger:false,state:'moving',motion:mot,bgDiff:bgD};
+      }
+      if(bg&&bgD<t.bg){
+        return {trigger:false,state:'empty',motion:mot,bgDiff:bgD};
+      }
+      const lastD=lastCap?diffLuma(lastCap,lum):999;
+      if(!armed&&lastD<t.card&&!sawMotion){
+        return {trigger:false,state:'same',motion:mot,bgDiff:bgD,lastDiff:lastD};
+      }
+      if(now-lastCapTs<cfg.cooldownMs){
+        return {trigger:false,state:'cooldown',motion:mot,bgDiff:bgD};
+      }
+      if(steadyMs<cfg.holdMs){
+        return {trigger:false,state:'holding',progress:steadyMs/cfg.holdMs,motion:mot,bgDiff:bgD};
+      }
+      // Auslösen!
+      lastCap=lum; lastCapTs=now; armed=false; sawMotion=false; steadyMs=0;
+      return {trigger:true,state:'captured',motion:mot,bgDiff:bgD,lastDiff:lastD};
+    }
+  };
+}
+
+function scanPlayBeep(){
+  if(!$('#scanBeep')?.checked) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!scanAudioCtx) scanAudioCtx=new AC();
+    if(scanAudioCtx.state==='suspended') scanAudioCtx.resume();
+    const t0=scanAudioCtx.currentTime;
+    const osc=scanAudioCtx.createOscillator(), g=scanAudioCtx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(880,t0); osc.frequency.setValueAtTime(1175,t0+0.055);
+    g.gain.setValueAtTime(0.001,t0); g.gain.linearRampToValueAtTime(0.11,t0+0.015); g.gain.exponentialRampToValueAtTime(0.001,t0+0.14);
+    osc.connect(g); g.connect(scanAudioCtx.destination);
+    osc.start(t0); osc.stop(t0+0.15);
+  }catch(e){}
+}
+function scanDoFlash(){
+  const fl=$('#scanFlash'); if(!fl) return;
+  fl.classList.add('on');
+  setTimeout(()=>fl.classList.remove('on'),45);
+}
+function scanSetPill(text,cls){
+  const el=$('#scanStatusPill'); if(!el) return;
+  el.textContent=text;
+  el.className='scan-pill'+(cls?' '+cls:'');
+}
+function scanShowErr(msg){
+  const el=$('#scanErr'); if(!el) return;
+  if(!msg){ el.classList.add('hidden'); el.textContent=''; }
+  else { el.textContent=msg; el.classList.remove('hidden'); }
+}
+
+// Set-Auswahl füllen & aktualisieren
+function scanSortedSets(){
+  if(!cat?.sets) return [];
+  return Object.values(cat.sets).slice().sort((a,b)=>{
+    const da=a.date||'', db=b.date||'';
+    if(da!==db) return db.localeCompare(da);
+    return (a.name||'').localeCompare(b.name||'','de');
+  });
+}
+function scanRenderSetSelect(){
+  const sel=$('#scanSetSel'); if(!sel) return;
+  const q=($('#scanSetQ')?.value||'').trim().toLowerCase();
+  const all=scanSortedSets();
+  const list=q?all.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.nameEn||'').toLowerCase().includes(q)||(s.id||'').toLowerCase().includes(q)):all;
+  if(!list.length){
+    sel.innerHTML='<option value="">Keine passenden Sets gefunden</option>';
+    $('#scanSetInfo').textContent='0 Sets';
+    return;
+  }
+  if(!scanSetId||!cat?.sets[scanSetId]) scanSetId=list[0].id;
+  sel.innerHTML=list.map(s=>{
+    const cnt=s.total||s.official||0;
+    const lbl=s.name+' ('+s.id+(cnt?' · '+cnt+' Karten':'')+')';
+    return '<option value="'+esc(s.id)+'"'+(s.id===scanSetId?' selected':'')+'>'+esc(lbl)+'</option>';
+  }).join('');
+  if(list.some(s=>s.id===scanSetId)) sel.value=scanSetId;
+  else { scanSetId=list[0].id; sel.value=scanSetId; }
+  scanUpdateSetInfo();
+}
+function scanUpdateSetInfo(){
+  const s=cat?.sets?.[scanSetId], sc=setCards[scanSetId];
+  const info=$('#scanSetInfo'); if(!info) return;
+  if(!s){ info.textContent='Kein Set gewählt'; return; }
+  const tot=sc?.cards?.length||s.total||s.official||0;
+  const off=sc?.official||s.official||0;
+  info.textContent=tot?(tot+' Karten'+(off&&off!==tot?' ('+off+' offiziell)':'')):'Kartenanzahl wird geladen …';
+  try{ localStorage.setItem(LS_SCAN_SET,scanSetId); }catch(e){}
+  scanUpdateEvalBtn();
+}
+function scanSetSet(id){
+  if(!id) return false;
+  scanSetId=id;
+  const sel=$('#scanSetSel'); if(sel&&[...sel.options].some(o=>o.value===id)) sel.value=id;
+  scanUpdateSetInfo();
+  return true;
+}
+
+// Geometrie des 63:88 Zielrahmens auf dem Vorschau-Canvas
+function scanTargetRect(cw,ch){
+  const aspect=63/88;
+  const pad=0.08;
+  let h=ch*(1-pad*2), w=h*aspect;
+  if(w>cw*(1-pad*2)){ w=cw*(1-pad*2); h=w/aspect; }
+  return {x:Math.round((cw-w)/2),y:Math.round((ch-h)/2),w:Math.round(w),h:Math.round(h)};
+}
+
+// Zeichnet das aktuelle Videobild gedreht/gespiegelt auf einen Canvas und liefert den Zielrahmen
+function scanDrawTransformedVideo(video,ctx,cw,ch){
+  const vw=video.videoWidth||640, vh=video.videoHeight||480;
+  const swap=scanRot===90||scanRot===270;
+  const effW=swap?vh:vw, effH=swap?vw:vh;
+  const scale=Math.min(cw/effW,ch/effH);
+  const dw=vw*scale, dh=vh*scale;
+  ctx.save();
+  ctx.fillStyle='#0a0a0c';
+  ctx.fillRect(0,0,cw,ch);
+  ctx.translate(cw/2,ch/2);
+  if(scanMirror) ctx.scale(-1,1);
+  if(scanRot) ctx.rotate(scanRot*Math.PI/180);
+  ctx.drawImage(video,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+}
+function scanDrawOverlay(ctx,cw,ch,state){
+  const r=scanTargetRect(cw,ch);
+  ctx.save();
+  // Dunkle Vignette rund um den 63:88 Zielrahmen
+  ctx.fillStyle='rgba(0,0,0,0.48)';
+  ctx.fillRect(0,0,cw,r.y);
+  ctx.fillRect(0,r.y+r.h,cw,ch-(r.y+r.h));
+  ctx.fillRect(0,r.y,r.x,r.h);
+  ctx.fillRect(r.x+r.w,r.y,cw-(r.x+r.w),r.h);
+  // Rahmenfarbe nach Status
+  const col=state==='captured'?'#66bb6a':state==='holding'?'#ffb300':'rgba(255,255,255,0.85)';
+  ctx.strokeStyle=col; ctx.lineWidth=2.5;
+  ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
+  // Eck-Markierungen
+  const cLen=Math.min(26,Math.round(r.w*0.14));
+  ctx.lineWidth=4.5; ctx.beginPath();
+  ctx.moveTo(r.x,r.y+cLen); ctx.lineTo(r.x,r.y); ctx.lineTo(r.x+cLen,r.y);
+  ctx.moveTo(r.x+r.w-cLen,r.y); ctx.lineTo(r.x+r.w,r.y); ctx.lineTo(r.x+r.w,r.y+cLen);
+  ctx.moveTo(r.x,r.y+r.h-cLen); ctx.lineTo(r.x,r.y+r.h); ctx.lineTo(r.x+cLen,r.y+r.h);
+  ctx.moveTo(r.x+r.w-cLen,r.y+r.h); ctx.lineTo(r.x+r.w,r.y+r.h); ctx.lineTo(r.x+r.w,r.y+r.h-cLen);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Extrahiert den zugeschnittenen 63:88 Zielbereich aus dem aktuellen Livebild
+function scanCropFromVideo(outW,outH){
+  const video=$('#scanVideo'); if(!video||video.readyState<2) return null;
+  const pv=$('#scanPreview');
+  const tmp=document.createElement('canvas'); tmp.width=pv.width; tmp.height=pv.height;
+  const tcx=tmp.getContext('2d');
+  scanDrawTransformedVideo(video,tcx,tmp.width,tmp.height);
+  const r=scanTargetRect(tmp.width,tmp.height);
+  const out=document.createElement('canvas'); out.width=outW||315; out.height=outH||440;
+  const ocx=out.getContext('2d');
+  ocx.drawImage(tmp,r.x,r.y,r.w,r.h,0,0,out.width,out.height);
+  return out;
+}
+
+function scanCaptureNow(fromAuto){
+  const cv=scanCropFromVideo(315,440);
+  if(!cv) return false;
+  const url=cv.toDataURL('image/jpeg',0.86);
+  scanAddCaptureDataUrl(url);
+  scanDoFlash();
+  scanPlayBeep();
+  scanSetPill(fromAuto?'✓ Karte automatisch erfasst!':'✓ Foto aufgenommen!','ok');
+  return true;
+}
+function scanAddCaptureDataUrl(dataUrl,variant){
+  scanShots.push({id:'s'+(scanShotSeq++),dataUrl,addedAt:Date.now(),variant:variant||scanCurVariant||'Normal'});
+  scanRenderGallery();
+}
+const scanVarShort=v=>v==='Reverse Holo'?'Rev':(VAR_BY_LABEL[String(v).toLowerCase()]?.[4]||v);
+const scanVarCls=v=>{ const c=VAR_BY_LABEL[String(v).toLowerCase()]?.[3]||''; return c==='ball'?'pb':c; };
+// Welche Varianten bietet das gewählte Set an? (immer Normal, Reverse Holo, Holo + Ball-Varianten des Sets)
+function scanSetVariantChoices(){
+  const base=['Normal','Reverse Holo','Holo'], extra=new Set();
+  const sc=setCards[scanSetId];
+  if(sc?.cards) for(const c of sc.cards) for(const v of cardVariants(scanSetId,c[0],cardInfo[cardIdOf(scanSetId,c)])) if(!base.includes(v)) extra.add(v);
+  return base.concat([...extra].sort((a,b)=>varOrder(a)-varOrder(b)));
+}
+function scanRenderVarPills(){
+  const box=$('#scanVarPills'); if(!box) return;
+  const list=scanSetVariantChoices();
+  if(!list.includes(scanCurVariant)) scanCurVariant='Normal';
+  box.innerHTML=list.map(v=>'<button type="button" class="scan-varpill'+(v===scanCurVariant?' on '+scanVarCls(v):'')+'" data-svar="'+esc(v)+'" aria-pressed="'+(v===scanCurVariant)+'">'+esc(v)+'</button>').join('');
+  const now=$('#scanVarNow');
+  if(now){ const n=scanShots.filter(s=>(s.variant||'Normal')===scanCurVariant).length; now.textContent='Neue Fotos werden als „'+scanCurVariant+'“ gespeichert'+(scanShots.length?' · bisher '+n+'×':''); }
+  const all=$('#scanAllVarSel');
+  if(all){ const prev=all.value; all.innerHTML=list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(''); if(prev&&list.includes(prev)) all.value=prev; else all.value='Reverse Holo'; }
+}
+function scanSetCurVariant(v){
+  v=normVariant(v); if(!scanSetVariantChoices().includes(v)) return false;
+  scanCurVariant=v; scanRenderVarPills(); return true;
+}
+// Gewünschte Variante übernehmen, wenn die Karte sie hat – sonst sinnvoll zurückfallen
+function scanPickVariant(want,vars){
+  want=normVariant(want||'Normal');
+  if(!vars||!vars.length) return {v:want,fallback:false};
+  if(vars.includes(want)) return {v:want,fallback:false};
+  let v;
+  if(want==='Normal') v=vars.includes('Holo')?'Holo':defaultVariant(vars);
+  else if(want==='Holo') v=vars.includes('Normal')?'Normal':defaultVariant(vars);
+  else v=vars.includes('Normal')?'Normal':vars.includes('Holo')?'Holo':defaultVariant(vars); // Reverse/Ball
+  return {v,fallback:true};
+}
+// Nach Kartenwechsel: die ursprünglich beim Foto gewählte Variante erneut anwenden (falls nicht von Hand geändert)
+function scanReapplyWant(r){
+  const vars=cardVariants(scanSetId,r.lid,cardInfo[r.tcgId]);
+  if(r.varManual){ if(!vars.includes(r.variant)){ const p=scanPickVariant(r.variant,vars); r.variant=p.v; } return; }
+  const p=scanPickVariant(r.wantVariant||'Normal',vars);
+  r.variant=p.v; r.varFallback=p.fallback;
+}
+function scanSetAllVariant(v){
+  v=normVariant(v); let fb=0;
+  for(const r of scanResults){
+    if(!r.lid) continue;
+    const p=scanPickVariant(v,cardVariants(scanSetId,r.lid,cardInfo[r.tcgId]));
+    r.variant=p.v; r.varFallback=p.fallback; r.wantVariant=v; r.varManual=false; if(p.fallback) fb++;
+  }
+  scanRenderResults();
+  const msg='Alle Karten auf „'+v+'“ umgestellt'+(fb?' ('+fb+'× zurückgefallen, weil es die Variante dort nicht gibt)':'');
+  toast(msg); return {fallback:fb};
+}
+
+// Kamera-Liste aktualisieren (mit freundlichen Namen für Handy & PC)
+async function scanRefreshDevices(){
+  const sel=$('#scanCamSel'); if(!sel||!navigator.mediaDevices?.enumerateDevices) return [];
+  try{
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    const cur=scanDeviceId||sel.value;
+    const opts=['<option value="">Automatisch (Handy: Rückkamera)</option>'];
+    devs.forEach((d,i)=>{
+      let lbl=d.label||('Kamera '+(i+1));
+      if(/back|rear|environment|rück/i.test(lbl)) lbl='📷 Rückkamera – '+lbl;
+      else if(/front|user|facetime|selbst/i.test(lbl)) lbl='🤳 Frontkamera – '+lbl;
+      opts.push('<option value="'+esc(d.deviceId)+'">'+esc(lbl)+'</option>');
+    });
+    sel.innerHTML=opts.join('');
+    if(cur&&devs.some(d=>d.deviceId===cur)) sel.value=cur;
+    return devs;
+  }catch(e){ return []; }
+}
+
+async function scanStartCamera(opts){
+  scanShowErr('');
+  if(!navigator.mediaDevices?.getUserMedia){
+    scanShowErr('Dein Browser unterstützt keinen Kamera-Zugriff (oder die Seite läuft nicht über HTTPS). Du kannst stattdessen „📁 Fotos laden“ verwenden.');
+    return false;
+  }
+  scanStopCamera(true);
+  const devId=opts?.deviceId!==undefined?opts.deviceId:scanDeviceId;
+  const facing=opts?.facing||scanFacing||'environment';
+  const tryConstraints=[];
+  if(devId){
+    tryConstraints.push({video:{deviceId:{exact:devId},width:{ideal:1280},height:{ideal:960}},audio:false});
+  }else{
+    tryConstraints.push({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+    tryConstraints.push({video:{facingMode:{ideal:facing}},audio:false});
+  }
+  tryConstraints.push({video:true,audio:false});
+
+  let stream=null, lastErr=null;
+  for(const c of tryConstraints){
+    try{ stream=await navigator.mediaDevices.getUserMedia(c); break; }
+    catch(e){ lastErr=e; }
+  }
+  if(!stream){
+    const name=lastErr?.name||'';
+    if(name==='NotAllowedError'||name==='PermissionDeniedError')
+      scanShowErr('Kamera-Berechtigung wurde abgelehnt. Bitte erlaube den Kamera-Zugriff in der Adresszeile des Browsers und versuche es erneut.');
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError')
+      scanShowErr('Keine Kamera gefunden. Schließe eine Webcam an oder nutze „📁 Fotos laden“.');
+    else if(name==='NotReadableError'||name==='TrackStartError')
+      scanShowErr('Die Kamera wird gerade von einem anderen Programm genutzt. Bitte schließe es kurz und starte erneut.');
+    else
+      scanShowErr('Kamera konnte nicht gestartet werden ('+(lastErr?.message||name||'unbekannter Fehler')+').');
+    scanSetPill('Kamera-Fehler','err');
+    return false;
+  }
+  scanStream=stream; scanRunning=true;
+  const track=stream.getVideoTracks()[0];
+  const st=track?.getSettings?.()||{};
+  if(st.deviceId) scanDeviceId=st.deviceId;
+  if(st.facingMode) scanFacing=st.facingMode;
+  const video=$('#scanVideo');
+  video.srcObject=stream;
+  video.setAttribute('playsinline','');
+  video.muted=true;
+  try{ await video.play(); }catch(e){}
+  await scanRefreshDevices();
+  if(scanDeviceId&&$('#scanCamSel')) $('#scanCamSel').value=scanDeviceId;
+  $('#scanPlaceholder').classList.add('hidden');
+  $('#scanCamToggle').textContent='⏹ Kamera stoppen';
+  $('#scanSnapBtn').disabled=false;
+  $('#scanBgBtn').disabled=false;
+  scanSyncAutoCfg();
+  scanAutoInst.reset();
+  scanSetPill($('#scanAutoToggle').checked?'Live-Scan aktiv – Karte in Rahmen legen':'Kamera aktiv – Foto mit Knopf oder Leertaste','');
+  scanLoop();
+  return true;
+}
+
+function scanStopCamera(silent){
+  if(scanRaf){ cancelAnimationFrame(scanRaf); scanRaf=0; }
+  if(scanStream){ for(const t of scanStream.getTracks()) try{t.stop();}catch(e){} scanStream=null; }
+  scanRunning=false;
+  const video=$('#scanVideo'); if(video) video.srcObject=null;
+  if(!silent){
+    $('#scanPlaceholder')?.classList.remove('hidden');
+    if($('#scanCamToggle')) $('#scanCamToggle').textContent='▶ Kamera starten';
+    if($('#scanSnapBtn')) $('#scanSnapBtn').disabled=true;
+    if($('#scanBgBtn')) $('#scanBgBtn').disabled=true;
+    scanSetPill('Kamera aus','');
+  }
+}
+
+async function scanSwitchCamera(){
+  const devs=await scanRefreshDevices();
+  if(devs.length>1){
+    const idx=devs.findIndex(d=>d.deviceId===scanDeviceId);
+    const next=devs[(idx+1)%devs.length];
+    scanDeviceId=next.deviceId;
+    if($('#scanCamSel')) $('#scanCamSel').value=scanDeviceId;
+    if(scanRunning) await scanStartCamera({deviceId:scanDeviceId});
+    else toast('Kamera gewählt: '+(next.label||'Kamera'));
+  }else{
+    scanDeviceId='';
+    scanFacing=scanFacing==='environment'?'user':'environment';
+    if(scanRunning) await scanStartCamera({deviceId:'',facing:scanFacing});
+    else toast(scanFacing==='environment'?'Rückkamera vorausgewählt':'Frontkamera vorausgewählt');
+  }
+}
+
+function scanSyncAutoCfg(){
+  const opts={
+    sensitivity:$('#scanSens')?.value||'med',
+    holdMs:Number($('#scanHold')?.value)||400,
+    cooldownMs:Number($('#scanCool')?.value)||800
+  };
+  if(!scanAutoInst) scanAutoInst=createAutoScanner(opts);
+  else scanAutoInst.configure(opts);
+}
+
+let scanLastAutoCheck=0;
+function scanLoop(){
+  if(!scanRunning) return;
+  const video=$('#scanVideo'), pv=$('#scanPreview');
+  if(video&&pv&&video.readyState>=2){
+    const rect=pv.getBoundingClientRect();
+    const cw=Math.max(360,Math.min(720,Math.round(rect.width||640)));
+    const ch=Math.max(270,Math.min(720,Math.round(rect.height||480)));
+    if(pv.width!==cw||pv.height!==ch){ pv.width=cw; pv.height=ch; }
+    const ctx=pv.getContext('2d');
+    scanDrawTransformedVideo(video,ctx,cw,ch);
+    let ovState='idle';
+    const now=performance.now();
+    if($('#scanAutoToggle')?.checked&&now-scanLastAutoCheck>=70){
+      scanLastAutoCheck=now;
+      const r=scanTargetRect(cw,ch);
+      scanMotionCx.drawImage(pv,r.x,r.y,r.w,r.h,0,0,24,32);
+      const rgba=scanMotionCx.getImageData(0,0,24,32).data;
+      const res=scanAutoInst.step(rgba,now);
+      ovState=res.state;
+      if(res.trigger){
+        scanCaptureNow(true);
+      }else if(res.state==='holding'){
+        scanSetPill('Karte erkannt – kurz ruhig halten …','hold');
+      }else if(res.state==='empty'){
+        scanSetPill('Bereit – nächste Karte in den Rahmen legen','');
+      }else if(res.state==='same'){
+        scanSetPill('Bereits erfasst – nächste Karte einlegen','ok');
+      }
+    }
+    scanDrawOverlay(ctx,cw,ch,ovState);
+  }
+  scanRaf=requestAnimationFrame(scanLoop);
+}
+
+function scanMemorizeBg(){
+  const video=$('#scanVideo'), pv=$('#scanPreview');
+  if(!scanRunning||!video||video.readyState<2) return false;
+  const tmp=document.createElement('canvas'); tmp.width=pv.width; tmp.height=pv.height;
+  scanDrawTransformedVideo(video,tmp.getContext('2d'),tmp.width,tmp.height);
+  const r=scanTargetRect(tmp.width,tmp.height);
+  scanMotionCx.drawImage(tmp,r.x,r.y,r.w,r.h,0,0,24,32);
+  scanSyncAutoCfg();
+  scanAutoInst.setBackground(scanMotionCx.getImageData(0,0,24,32).data);
+  scanBgCount++;
+  scanSetPill('Hintergrund gemerkt ✓ – jetzt Karten einlegen','ok');
+  toast('Leerer Hintergrund gemerkt ✓');
+  return true;
+}
+
+function scanRenderGallery(){
+  const gal=$('#scanGallery'), emp=$('#scanGalleryEmpty');
+  const cnt=scanShots.length;
+  if($('#scanShotCount')) $('#scanShotCount').textContent=String(cnt);
+  if($('#scanCountPill')) $('#scanCountPill').textContent=cnt+(cnt===1?' Foto':' Fotos');
+  if($('#scanClearShots')) $('#scanClearShots').disabled=!cnt;
+  scanUpdateEvalBtn();
+  scanRenderVarPills();
+  if(!gal) return;
+  emp?.classList.toggle('hidden',cnt>0);
+  gal.innerHTML=scanShots.map((s,i)=>'<div class="scan-shot"><img src="'+esc(s.dataUrl)+'" alt="Foto '+(i+1)+'"><span class="snum">#'+(i+1)+'</span><button type="button" class="sdel" data-sdel="'+esc(s.id)+'" title="Bild entfernen">×</button>'+((s.variant||'Normal')!=='Normal'?'<span class="svar '+scanVarCls(s.variant)+'" title="Variante: '+esc(s.variant)+'">'+esc(scanVarShort(s.variant))+'</span>':'')+'</div>').join('');
+}
+function scanUpdateEvalBtn(){
+  const b=$('#scanEvalBtn'); if(!b) return;
+  const n=scanShots.length;
+  b.disabled=!n||!scanSetId||scanEvaluating;
+  b.textContent=scanEvaluating?'⏳ Werte aus …':(n?'🔍 Auswerten ('+n+(n===1?' Bild':' Bilder')+')':'🔍 Auswerten');
+}
+
+async function scanLoadFiles(fileList){
+  const files=[...(fileList||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name||''));
+  if(!files.length) return 0;
+  let added=0;
+  for(const f of files){
+    try{
+      const url=URL.createObjectURL(f);
+      try{
+        const im=await loadImageEl(url);
+        const cv=document.createElement('canvas'); cv.width=315; cv.height=440;
+        const cx=cv.getContext('2d');
+        cx.fillStyle='#111'; cx.fillRect(0,0,cv.width,cv.height);
+        // Seitenverhältnis 63:88 sauber einpassen (cover bei Hochformat, contain bei Querformat)
+        const ir=(im.naturalWidth||im.width)/(im.naturalHeight||im.height), tr=cv.width/cv.height;
+        let sx=0,sy=0,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height;
+        if(Math.abs(ir-tr)<0.35){
+          if(ir>tr){ const nw=sh*tr; sx=(sw-nw)/2; sw=nw; }
+          else { const nh=sw/tr; sy=(sh-nh)/2; sh=nh; }
+        }
+        cx.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);
+        scanAddCaptureDataUrl(cv.toDataURL('image/jpeg',0.86));
+        added++;
+      }finally{ URL.revokeObjectURL(url); }
+    }catch(e){ console.warn('Foto laden',e); }
+  }
+  if(added) toast(added+(added===1?' Foto':' Fotos')+' hinzugefügt');
+  return added;
+}
+
+function scanLoadCorsImg(url){
+  return new Promise((res,rej)=>{
+    const im=new Image();
+    im.crossOrigin='anonymous';
+    im.onload=()=>res(im);
+    im.onerror=()=>rej(new Error('Bild nicht ladbar: '+url));
+    im.src=url;
+  });
+}
+
+// Referenz-Fingerabdrücke eines Sets laden & cachen (Memory + IndexedDB)
+async function scanEnsureSetFingerprints(setId,onProgress){
+  const mem=scanFpMem.get(setId);
+  if(mem&&mem.cards.length) return mem.cards;
+  const cached=await scanDbGet(setId);
+  if(cached&&cached.cards?.length&&Date.now()-(cached.at||0)<30*DAY){
+    const restored=cached.cards.map(c=>({...c,col:new Float32Array(c.col),grad:new Float32Array(c.grad)}));
+    scanFpMem.set(setId,{at:cached.at,cards:restored});
+    return restored;
+  }
+  const sc=await loadSetCards(setId);
+  if(!sc||!sc.cards?.length) throw new Error('Die Kartenliste dieses Sets konnte nicht von TCGdex geladen werden.');
+  const total=sc.cards.length;
+  let done=0;
+  const refs=[];
+  await pool(sc.cards,8,async c=>{
+    const lid=c[0], name=c[1], base=c[2], tcgId=cardIdOf(setId,c);
+    if(base){
+      const url=base+'/low.webp';
+      try{
+        const im=await scanLoadCorsImg(url);
+        const fp=scanFpFromCanvas(im,false);
+        refs.push({lid,name,img:url,tcgId,col:fp.col,grad:fp.grad});
+      }catch(e){ /* fehlendes/gesperrtes Bild überspringen */ }
+    }
+    done++;
+    if(onProgress) onProgress(done,total);
+  });
+  if(!refs.length) throw new Error('Es konnten keine Referenzbilder für dieses Set geladen werden (Internetverbindung prüfen).');
+  const rec={at:Date.now(),cards:refs};
+  scanFpMem.set(setId,rec);
+  await scanDbPut(setId,{at:rec.at,cards:refs.map(r=>({lid:r.lid,name:r.name,img:r.img,tcgId:r.tcgId,col:Array.from(r.col),grad:Array.from(r.grad)}))});
+  return refs;
+}
+
+async function scanEvaluate(customRefs){
+  if(!scanShots.length||!scanSetId||scanEvaluating) return [];
+  scanEvaluating=true; scanUpdateEvalBtn();
+  const pw=$('#scanProgWrap'), pb=$('#scanProgBar'), pt=$('#scanProgTxt');
+  pw?.classList.remove('hidden');
+  if(pb) pb.style.width='4%';
+  if(pt) pt.textContent='Lade Set-Referenzbilder …';
+  try{
+    const refs=customRefs||await scanEnsureSetFingerprints(scanSetId,(done,total)=>{
+      const pct=Math.max(4,Math.round((done/Math.max(1,total))*85));
+      if(pb) pb.style.width=pct+'%';
+      if(pt) pt.textContent='Lade Referenzbilder … '+done+' / '+total;
+    });
+    if(pt) pt.textContent='Vergleiche '+scanShots.length+' Fotos mit '+refs.length+' Set-Karten …';
+    const out=[];
+    for(let i=0;i<scanShots.length;i++){
+      const s=scanShots[i];
+      const im=await loadImageEl(s.dataUrl);
+      const fp0=scanFpFromCanvas(im,false);
+      const fp180=scanFpFromCanvas(im,true);
+      const ranked=scanMatchFp(fp0,fp180,refs);
+      const best=ranked[0];
+      const alts=ranked.slice(0,4).map(x=>({lid:x.ref.lid,name:x.ref.name,img:x.ref.img,tcgId:x.ref.tcgId,pct:x.pct,rot180:x.rot180}));
+      const vars=best?cardVariants(scanSetId,best.ref.lid,cardInfo[best.ref.tcgId]):['Normal'];
+      const want=normVariant(s.variant||'Normal'), pick=scanPickVariant(want,vars);
+      out.push({
+        wantVariant:want, varFallback:pick.fallback, varManual:false,
+        shotId:s.id, dataUrl:s.dataUrl,
+        lid:best?best.ref.lid:'', name:best?best.ref.name:'Unbekannt',
+        img:best?best.ref.img:'', tcgId:best?best.ref.tcgId:'',
+        pct:best?best.pct:0, rot180:best?best.rot180:false,
+        alts, variant:pick.v, qty:1
+      });
+      if(pb) pb.style.width=(85+Math.round(((i+1)/scanShots.length)*15))+'%';
+    }
+    scanResults=out;
+    scanRenderResults();
+    $('#scanResultsPanel')?.classList.remove('hidden');
+    $('#scanResultsPanel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    if($('#scanSaveMsg')) $('#scanSaveMsg').textContent='';
+    return out;
+  }catch(e){
+    scanShowErr(e.message||String(e));
+    return [];
+  }finally{
+    scanEvaluating=false; scanUpdateEvalBtn();
+    setTimeout(()=>pw?.classList.add('hidden'),400);
+  }
+}
+
+function scanRenderResults(){
+  const wrap=$('#scanResults'); if(!wrap) return;
+  const totalPieces=scanResults.reduce((s,r)=>s+(r.qty||0),0);
+  if($('#scanResCount')) $('#scanResCount').textContent=scanResults.length+(scanResults.length===1?' Zeile':' Zeilen')+' · '+totalPieces+' Karten';
+  if($('#scanResSummary')){
+    const s=cat?.sets?.[scanSetId];
+    $('#scanResSummary').textContent=s?'Ziel-Set: '+s.name:'';
+  }
+  const sc=setCards[scanSetId];
+  const allCards=sc?.cards||[];
+  if(!scanResults.length){
+    wrap.innerHTML='<div class="muted" style="padding:12px">Keine ausgewerteten Karten vorhanden.</div>';
+    return;
+  }
+  wrap.innerHTML=scanResults.map((r,idx)=>{
+    const cls=r.pct>=70?'hi':r.pct>=45?'mid':'lo';
+    const vars=r.lid?cardVariants(scanSetId,r.lid,cardInfo[r.tcgId]):['Normal','Reverse Holo','Holo'];
+    if(r.variant&&!vars.includes(r.variant)) vars.unshift(r.variant);
+    const altHtml=(r.alts||[]).slice(0,3).map(a=>'<button type="button" class="scan-alt'+(a.lid===r.lid?' sel':'')+'" data-salt="'+idx+'" data-lid="'+esc(a.lid)+'" title="'+esc(a.name)+' (#'+esc(a.lid)+')">'+(a.img?'<img src="'+esc(a.img)+'" alt="">':'')+'<span>#'+esc(a.lid)+' '+esc(a.name)+' ('+a.pct+'%)</span></button>').join('');
+    return '<div class="scan-res" data-ridx="'+idx+'">'+
+      '<div class="simgbox"><img src="'+esc(r.dataUrl)+'" alt="Scan"><span>Dein Foto</span></div>'+
+      '<div class="simgbox">'+(r.img?'<img src="'+esc(r.img)+'" alt="'+esc(r.name)+'">':'<div style="width:100%;aspect-ratio:63/88;background:#111;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px">Kein Bild</div>')+'<span>Erkannt</span></div>'+
+      '<div class="scan-res-info">'+
+        '<div class="scan-res-head">'+
+          '<span class="scan-res-title">#'+esc(r.lid)+' '+esc(r.name)+'</span>'+
+          '<span class="scan-score '+cls+'">'+r.pct+'% Treffer</span>'+
+          (r.rot180?'<span class="chip" title="Karte lag auf dem Kopf – automatisch gedreht">↻ 180°</span>':'')+
+          (r.varFallback?'<span class="scan-fallback" title="Diese Karte gibt es nicht als „'+esc(r.wantVariant||'')+'“ – auf die beste verfügbare Variante gesetzt">⚠ nicht als '+esc(scanVarShort(r.wantVariant||''))+' vorhanden → '+esc(r.variant)+'</span>':'')+
+          '<span style="flex:1"></span>'+
+          '<button type="button" class="btn sec small" data-rdel="'+idx+'" title="Diese Karte entfernen">× Entfernen</button>'+
+        '</div>'+
+        '<div class="scan-alts"><span class="muted" style="font-size:12px">Top 3:</span>'+altHtml+'</div>'+
+        '<div class="scan-res-controls">'+
+          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px">'+
+          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" style="flex:1 1 180px"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
+          '<select data-rvar="'+idx+'" aria-label="Variante">'+vars.map(v=>'<option value="'+esc(v)+'"'+(v===r.variant?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
+          '<div class="row" style="gap:4px"><button type="button" class="btn sec small" data-rqtym="'+idx+'">−</button><input type="number" min="1" max="99" value="'+r.qty+'" data-rqty="'+idx+'" aria-label="Anzahl"><button type="button" class="btn sec small" data-rqtyb="'+idx+'">+</button></div>'+
+        '</div>'+
+      '</div></div>';
+  }).join('');
+}
+
+function scanMergeDuplicateResults(){
+  const byKey=new Map(), merged=[];
+  for(const r of scanResults){
+    const k=(r.lid||'')+'|'+(r.variant||'Normal');
+    const prev=byKey.get(k);
+    if(prev) prev.qty=(prev.qty||1)+(r.qty||1);
+    else { const copy={...r}; byKey.set(k,copy); merged.push(copy); }
+  }
+  const diffCnt=scanResults.length-merged.length;
+  scanResults=merged;
+  scanRenderResults();
+  toast(diffCnt>0?diffCnt+' doppelte Einträge zusammengefasst':'Keine doppelten Einträge vorhanden');
+}
+
+function scanSaveToCollection(){
+  const valid=scanResults.filter(r=>r.lid&&r.qty>0);
+  if(!valid.length||!scanSetId) return {ok:false,added:0};
+  const next=JSON.parse(JSON.stringify(col));
+  const ss=next.sets[scanSetId]||(next.sets[scanSetId]={});
+  let pieces=0;
+  for(const r of valid){
+    const k=lidNorm(r.lid);
+    const cur=ss[k]||{n:r.name,l:String(r.lid),v:{}};
+    const vr=r.variant||'Normal';
+    cur.n=r.name||cur.n;
+    cur.l=String(r.lid);
+    cur.v[vr]=(cur.v[vr]||0)+r.qty;
+    ss[k]=cur;
+    pieces+=r.qty;
+  }
+  if(!commitCol(next)) return {ok:false,added:0};
+  const syncNote=activeBackend()?' · ☁ Sync läuft automatisch':'';
+  const msg='✅ '+pieces+(pieces===1?' Karte':' Karten')+' in „Meine Sammlung“ gespeichert'+syncNote;
+  if($('#scanSaveMsg')) $('#scanSaveMsg').textContent=msg;
+  toast(msg);
+  return {ok:true,added:pieces,setId:scanSetId};
+}
+
+function scanBuildCardRows(){
+  const s=cat?.sets?.[scanSetId], sc=setCards[scanSetId];
+  const setName=s?.name||scanSetId;
+  const off=sc?.official||s?.official||0;
+  return scanResults.filter(r=>r.lid&&r.qty>0).map(r=>({
+    set:setName,
+    number:off?r.lid+'/'+off:r.lid,
+    variant:r.variant||'Normal',
+    name:r.name,
+    rarity:sc?.rarity?.[r.lid]||'',
+    language:'Deutsch',
+    condition:'Near Mint',
+    qty:r.qty,
+    price:null,
+    notes:'Webcam-Scanner',
+    fach:'',
+    tcgId:r.tcgId||(scanSetId+'-'+r.lid)
+  }));
+}
+
+function scanSaveToDuplicates(){
+  const incoming=scanBuildCardRows();
+  if(!incoming.length) return {ok:false,added:0};
+  const merged=mergeCards(data?.cards||[],incoming), now=Date.now();
+  const next={fileName:data?.fileName||'Webcam-Scanner',importedAt:now,fileDate:data?.fileDate||now,cards:merged.cards,editedAt:now};
+  if(!commitData(next)) return {ok:false,added:0};
+  const pieces=incoming.reduce((s,c)=>s+c.qty,0);
+  const syncNote=activeBackend()?' · ☁ Sync läuft automatisch':'';
+  const msg='📦 '+pieces+(pieces===1?' Karte':' Karten')+' zu „Doppelte / Tauschen“ hinzugefügt ('+merged.newEntries+' neu, '+merged.increasedEntries+' erhöht)'+syncNote;
+  if($('#scanSaveMsg')) $('#scanSaveMsg').textContent=msg;
+  toast(msg);
+  return {ok:true,added:pieces,newEntries:merged.newEntries,increasedEntries:merged.increasedEntries};
+}
+
+function scanBuildCsv(){
+  return buildCsv(scanBuildCardRows());
+}
+function scanDownloadCsv(){
+  const rows=scanBuildCardRows();
+  if(!rows.length){ toast('Keine Karten zum Exportieren'); return ''; }
+  const out=buildCsv(rows);
+  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([out],{type:'text/csv;charset=utf-8'}));
+  a.href=url; a.download='Webcam-Scans_'+(scanSetId||'set')+'_'+new Date().toLocaleDateString('sv-SE')+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('CSV-Datei heruntergeladen ('+rows.length+' Zeilen)');
+  return out;
+}
+
+async function enterScan(){
+  if(!cat||!Object.keys(cat.sets||{}).length){
+    if($('#scanSetInfo')) $('#scanSetInfo').textContent='Lade Set-Liste …';
+    await loadCatalog(false);
+  }
+  scanRenderSetSelect();
+  scanRenderVarPills();
+  if(scanSetId&&!setCards[scanSetId]) loadSetCards(scanSetId).then(()=>scanRenderVarPills()).catch(()=>{});
+  scanRefreshDevices();
+  scanRenderGallery();
+}
+
+// Event-Handler für Webcam-Scanner
+$('#scanSetQ').oninput=()=>scanRenderSetSelect();
+$('#scanSetSel').onchange=e=>{ scanSetId=e.target.value; scanUpdateSetInfo(); scanRenderVarPills(); loadSetCards(scanSetId).then(()=>scanRenderVarPills()).catch(()=>{}); };
+$('#scanCamToggle').onclick=()=>{ if(scanRunning) scanStopCamera(); else scanStartCamera(); };
+$('#scanSnapBtn').onclick=()=>scanCaptureNow(false);
+$('#scanUploadBtn').onclick=()=>$('#scanFiles').click();
+$('#scanFiles').onchange=async e=>{ await scanLoadFiles(e.target.files); e.target.value=''; };
+$('#scanCamSel').onchange=async e=>{ scanDeviceId=e.target.value; if(scanRunning) await scanStartCamera({deviceId:scanDeviceId}); };
+$('#scanCamSwitch').onclick=()=>scanSwitchCamera();
+$('#scanRotBtn').onclick=()=>{ scanRot=(scanRot+90)%360; $('#scanRotBtn').textContent='↻ '+scanRot+'°'; if(scanAutoInst) scanAutoInst.reset(); };
+$('#scanMirrorBtn').onclick=()=>{ scanMirror=!scanMirror; $('#scanMirrorBtn').classList.toggle('btn',true); $('#scanMirrorBtn').style.borderColor=scanMirror?'var(--red2)':''; if(scanAutoInst) scanAutoInst.reset(); };
+$('#scanBgBtn').onclick=()=>scanMemorizeBg();
+$('#scanAutoToggle').onchange=()=>{ scanSyncAutoCfg(); scanAutoInst.reset(); if(scanRunning) scanSetPill($('#scanAutoToggle').checked?'Live-Scan aktiv – Karte in Rahmen legen':'Manueller Modus – Foto mit Knopf oder Leertaste',''); };
+$('#scanSens').onchange=()=>scanSyncAutoCfg();
+$('#scanHold').oninput=e=>{ $('#scanHoldVal').textContent=e.target.value+' ms'; scanSyncAutoCfg(); };
+$('#scanCool').oninput=e=>{ $('#scanCoolVal').textContent=e.target.value+' ms'; scanSyncAutoCfg(); };
+$('#scanClearShots').onclick=()=>{ scanShots=[]; scanRenderGallery(); };
+$('#scanEvalBtn').onclick=()=>scanEvaluate();
+$('#scanMergeBtn').onclick=()=>scanMergeDuplicateResults();
+$('#scanVarPills').onclick=e=>{ const b=e.target.closest('[data-svar]'); if(b) scanSetCurVariant(b.dataset.svar); };
+$('#scanAllVarBtn').onclick=()=>{ if(scanResults.length) scanSetAllVariant($('#scanAllVarSel').value); };
+$('#scanSaveCol').onclick=()=>scanSaveToCollection();
+$('#scanSaveDup').onclick=()=>scanSaveToDuplicates();
+$('#scanExportCsv').onclick=()=>scanDownloadCsv();
+
+$('#scanGallery').onclick=e=>{
+  const b=e.target.closest('[data-sdel]'); if(!b) return;
+  scanShots=scanShots.filter(s=>s.id!==b.dataset.sdel);
+  scanRenderGallery();
+};
+$('#scanResults').onclick=e=>{
+  const del=e.target.closest('[data-rdel]');
+  if(del){ scanResults.splice(Number(del.dataset.rdel),1); scanRenderResults(); return; }
+  const alt=e.target.closest('[data-salt]');
+  if(alt){
+    const idx=Number(alt.dataset.salt), lid=alt.dataset.lid, r=scanResults[idx];
+    const hit=r?.alts?.find(a=>a.lid===lid);
+    if(r&&hit){
+      r.lid=hit.lid; r.name=hit.name; r.img=hit.img; r.tcgId=hit.tcgId; r.pct=hit.pct; r.rot180=hit.rot180;
+      scanReapplyWant(r);
+      scanRenderResults();
+    }
+    return;
+  }
+  const qm=e.target.closest('[data-rqtym]'), qb=e.target.closest('[data-rqtyb]');
+  if(qm){ const r=scanResults[Number(qm.dataset.rqtym)]; if(r){ r.qty=Math.max(1,(r.qty||1)-1); scanRenderResults(); } return; }
+  if(qb){ const r=scanResults[Number(qb.dataset.rqtyb)]; if(r){ r.qty=Math.min(99,(r.qty||1)+1); scanRenderResults(); } return; }
+};
+$('#scanResults').onchange=e=>{
+  const ms=e.target.closest('[data-rmansel]');
+  if(ms){
+    const idx=Number(ms.dataset.rmansel), lid=ms.value, r=scanResults[idx], c=findCard(scanSetId,lid);
+    if(r&&c){
+      r.lid=c[0]; r.name=c[1]; r.img=c[2]?c[2]+'/low.webp':''; r.tcgId=cardIdOf(scanSetId,c); r.pct=100; r.rot180=false;
+      scanReapplyWant(r);
+      scanRenderResults();
+    }
+    return;
+  }
+  const vr=e.target.closest('[data-rvar]');
+  if(vr){ const r=scanResults[Number(vr.dataset.rvar)]; if(r){ r.variant=vr.value; r.varManual=true; r.varFallback=false; scanRenderResults(); } return; }
+  const qt=e.target.closest('[data-rqty]');
+  if(qt){ const r=scanResults[Number(qt.dataset.rqty)]; if(r){ r.qty=Math.max(1,Math.min(99,parseInt(qt.value)||1)); scanRenderResults(); } return; }
+};
+$('#scanResults').oninput=e=>{
+  const mq=e.target.closest('[data-rmanq]'); if(!mq) return;
+  const idx=Number(mq.dataset.rmanq), q=mq.value.trim().toLowerCase();
+  const sel=$('#scanResults select[data-rmansel="'+idx+'"]'); if(!sel) return;
+  const cards=(setCards[scanSetId]?.cards||[]).filter(c=>!q||c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q));
+  const cur=scanResults[idx]?.lid||'';
+  sel.innerHTML='<option value="">'+(cards.length?cards.length+' Treffer wählen …':'Kein Treffer')+'</option>'+cards.slice(0,80).map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===cur?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('');
+};
+
+// Leertaste zum manuellen Auslösen im Webcam-Scanner
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||curView!=='scan'||!scanRunning) return;
+  const tag=(e.target?.tagName||'').toUpperCase();
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tag==='BUTTON') return;
+  e.preventDefault();
+  scanCaptureNow(false);
+});
+
 window.PK={getCol:()=>col,bulkTick,bulkPlan,undoBulk,setColCard,quickToggle,toggleColVariant,openColDialog,exportCol,importColText,colStats,missDupItems,cardVariants,normVariant,colToRows,cardNr,colMissItems,colMissText,copyText,openMissList,startedSetIds,showView,loadCatalog,loadSetCards,openSet,closeSet,openCardDialog,applyCardEdit,rowSetId,ownIndex,setStats,getCat:()=>cat,getSetCards:()=>setCards,parseCsv,toCards,diff,mergeCards,buildCsv,changeQuantity,deleteEntries,undoDeletion,getData:()=>data,exportCsv,filtered,importText:(t,name,date)=>importFile(new File([t],name||'test.csv',{lastModified:date||Date.now()})),cardPrice,entryValue,colSetValue,colTotals,putCardInfo,loadColPrices,infoOf,variantPrice,isWish,setWish,toggleWish,wishItems,wishText,tradeListText,tradeOffers,detectFriend,friendLists,friendListText,openFriendCompare,openTradeList,openWishList,openCardSearch,searchCards,searchLocal,valuableDups,isHighValue,seriesProgress,setComplete,rowInCol,HIGH_EUR,commitCol,cardImg,cardImgList,cardImgTag,setIdAlts,fillSetImages,IMG_LANGS,cardVarCodes,estimateVarCodes,estimateVarCodesForCard,finalizeSetVars,varDataIncomplete,rarityKey,isHoloOnlyRarity,isModernMainSet,setVarDataUntrusted,needsVariantRefresh,ensureSetVariants,varsEstCount,applyVariantPack,addToKorb,setKorbQty,removeFromKorb,emptyKorb,checkoutKorb,undoKorbHistory,syncKorb,korbText,getKorb:()=>korb,openKorb,exportKorbBackup,buildKorbBackup,importKorbBackup,exportFullBackup,buildFullBackup,importFullBackup,korbQtyOf,korbFreeOf,dupQtyOf,korbPieces,korbValue};
 Object.assign(window.PK,{getOrdner:()=>ordner,hasOrdner,setOrdner,toggleOrdner,mergeOrdner,parseOrdner,getGraded:()=>graded,saveGradedItem,deleteGradedItem,mergeGraded,parseGraded,openGradedEditor,openGradedZoom,renderGraded,exportGraded,importGradedText,compressImage,parsePriceDe,gradedFiltered,lsUsage,freeCacheSpace,getSync:()=>sync,currentStores,buildSyncPayload,buildSyncText,parseSyncText,mergeStores,applyStores,isDirty,syncCheck,syncResolve,syncLoadText,syncSaveManual,syncAttachHandle,syncConnect,syncDisconnect,openSyncDlg,syncUndoNow,storesHash,summarizeStores,activeBackend,syncState:()=>({state:syncState,pending:!!syncPending,perm:syncPerm,busy:syncBusy}),gdAvailable,fsSupported,
-  handyCheck,handyAdd,handyLater,handyUndoNow,getHandy:()=>({ids:handy.ids,pending:handyPending,undo:!!handyUndo}),__gdTestToken:t=>{ gd.token=t; gd.exp=Date.now()+3600e3; }});
+  handyCheck,handyAdd,handyLater,handyUndoNow,getHandy:()=>({ids:handy.ids,active:Object.keys(handy.ids).filter(handyImported),pending:handyPending,undo:!!handyUndo}),__gdTestToken:(t,ro)=>{ gd.token=t; gd.exp=Date.now()+3600e3; gd.readonly=ro!==false; },
+  gdState:()=>({valid:gdValid(),token:gd.token,exp:gd.exp,armed:gd.armed,renewing:!!gd.renewing,lastErr:gd.lastErr,email:sync.gdEmail||''}),__gdExpire:()=>{ gd.exp=Date.now()-1000; updateSyncUi(); },gdToken,gdConnect});
+Object.assign(window.PK,{scanComputeFp,scanFpFromCanvas,scanCompareFp,scanMatchFp,createAutoScanner,scanAddCaptureDataUrl,scanSetSet,scanEvaluate,scanSaveToCollection,scanSaveToDuplicates,scanBuildCsv,scanMergeDuplicateResults,scanRenderSetSelect,scanSetCurVariant,scanSetAllVariant,scanPickVariant,scanSetVariantChoices,scanGetShots:()=>scanShots.map(s=>({id:s.id,variant:s.variant})),scanGetCurVariant:()=>scanCurVariant,
+  scanGetState:()=>({setId:scanSetId,shots:scanShots.length,results:scanResults,running:scanRunning,rot:scanRot,mirror:scanMirror})});
 </script>
 </body>
 </html>
