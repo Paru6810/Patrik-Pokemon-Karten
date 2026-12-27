@@ -256,6 +256,29 @@ input.korbqty{width:52px;text-align:center}
 @media(max-width:700px){.gzoom{grid-template-columns:1fr}}
 .gzimg img{width:100%;border-radius:12px;box-shadow:0 4px 20px #000a;background:#0b0b0d}
 .gzinfo h2{margin:0 0 4px}.gnotebig{white-space:pre-wrap;background:var(--panel2);border-radius:8px;padding:8px 10px}
+/* ---- Gegradete Karten: Foto aufnehmen ---- */
+#gCam{background:#b388ff;border-color:#b388ff;color:#1a1026;font-weight:600}
+#gradedCam{z-index:60;background:#000c}
+#gradedCam>.gcamdlg{background:#16161a;border-color:#3a3a44;max-width:560px;width:94%;max-height:94vh;padding:16px;box-sizing:border-box}
+.gcamdlg h2{margin:0 0 10px;font-size:18px}
+.gcamstage{position:relative;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:min(62vh,640px);display:flex;align-items:center;justify-content:center}
+.gcamstage video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.gcammsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--muted);background:#000a}
+.gcammsg.hidden{display:none}
+.gcamguide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;aspect-ratio:3/4.4;max-width:86%;border:2px dashed #ffffff88;border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px #0003}
+.gcamguide.hidden{display:none}
+.gcamerr{margin-top:10px;padding:10px 12px;border-radius:10px;background:#2a1517;border:1px solid #e5393566;color:#ffcdd2;font-size:13px;line-height:1.45}
+.gcamacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.gcamacts .btn{min-height:42px;padding:8px 16px}
+#gCamSnap{font-weight:700;min-width:150px}
+.gcamnative{margin-top:10px;text-align:center;font-size:13px;color:var(--muted)}
+.gcamnative button{background:none;border:0;color:var(--red2);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;padding:4px}
+@media(max-width:480px){
+  #gradedCam>.gcamdlg{width:96%;padding:12px}
+  .gcamstage{height:min(56vh,560px)}
+  .gcamacts .btn{flex:1 1 calc(50% - 8px);padding:8px 10px}
+  #gCamSnap{flex:1 1 100%;order:-1}
+}
 /* ---- Sync ---- */
 #syncBtn{position:relative;white-space:nowrap}
 #syncBtn:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9e9e9e;vertical-align:middle}
@@ -322,8 +345,22 @@ input.korbqty{width:52px;text-align:center}
 .scan-progbar{height:8px;background:#111;border-radius:99px;overflow:hidden;margin-top:6px}
 .scan-progbar>div{height:100%;background:linear-gradient(90deg,var(--red),var(--amber));width:0%;transition:width .12s}
 .scan-results{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.scan-res{display:grid;grid-template-columns:92px 92px 1fr;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;align-items:start}
-@media(max-width:640px){.scan-res{grid-template-columns:76px 76px 1fr;gap:8px;padding:8px}}
+.scan-res{display:grid;grid-template-columns:92px 92px minmax(0,1fr);min-width:0;max-width:100%;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;align-items:start}
+@media(max-width:640px){.scan-res{grid-template-columns:76px 76px minmax(0,1fr);gap:8px;padding:8px}}
+@media(max-width:480px){
+  .scan-res{grid-template-columns:64px 64px minmax(0,1fr)}
+  .scan-res-controls{flex-direction:column;align-items:stretch}
+  .scan-res-controls>*{width:100%;min-width:0;max-width:100%}
+  .scan-res-controls .row{width:auto;justify-content:flex-start}
+  .scan-res-head .btn{flex:0 0 auto}
+}
+.scan-results{min-width:0;max-width:100%}
+.scan-res-info,.scan-alts,.scan-res-head{min-width:0;max-width:100%}
+.scan-res-controls{min-width:0;max-width:100%}
+.scan-res-controls>*{min-width:0;max-width:100%;box-sizing:border-box}
+.scan-alt{max-width:100%;min-width:0}
+.scan-alt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.scan-res-title{overflow-wrap:anywhere}
 .scan-res .simgbox{display:flex;flex-direction:column;align-items:center;gap:4px}
 .scan-res .simgbox img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#111}
 .scan-res .simgbox span{font-size:11px;color:var(--muted)}
@@ -340,7 +377,7 @@ input.korbqty{width:52px;text-align:center}
 .scan-alt.sel{border-color:var(--green);background:#1b5e2044}
 .scan-alt img{width:22px;height:30px;object-fit:cover;border-radius:3px}
 .scan-res-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.scan-res-controls select,.scan-res-controls input[type="search"]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;max-width:100%}
+.scan-res-controls select,.scan-res-controls input[type="search"]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;min-width:0;max-width:100%;box-sizing:border-box}
 .scan-res-controls input[type="number"]{width:58px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit;text-align:center}
 .scan-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .scan-actions .btn{min-height:44px;padding:10px 16px;font-weight:600}
@@ -2787,6 +2824,123 @@ async function compressImage(file,max,quality){
     return {dataUrl:out,w,h,bytes:Math.round(out.length*3/4)};
   } finally { URL.revokeObjectURL(url); }
 }
+// ---- Gegradete Karten: Foto direkt aufnehmen (Webcam / Handy-Kamera) ----
+let gcamStream=null, gcamGen=0, gcamDeviceId='', gcamFacing='environment', gcamOnPhoto=null;
+function gcamStopTracks(stream){ if(stream) for(const t of stream.getTracks()) try{ t.stop(); }catch(e){} }
+function gcamRelease(){
+  gcamStopTracks(gcamStream); gcamStream=null;
+  const v=document.getElementById('gCamVideo'); if(v){ try{ v.pause(); }catch(e){} v.srcObject=null; }
+}
+function closeGradedCam(){
+  gcamGen++; gcamRelease(); gcamOnPhoto=null;
+  document.getElementById('gradedCam')?.remove();
+}
+function gcamMsg(text){ const m=document.getElementById('gCamMsg'); if(!m) return; m.textContent=text||''; m.classList.toggle('hidden',!text); }
+function gcamErr(html){
+  const e=document.getElementById('gCamErr'); if(!e) return;
+  e.innerHTML=html||''; e.classList.toggle('hidden',!html);
+  if(html){ gcamMsg(''); document.getElementById('gCamGuide')?.classList.add('hidden'); }
+}
+function gcamNative(){ const inp=document.querySelector('#gradedDlg #gCamFile'); closeGradedCam(); if(inp) inp.click(); }
+async function gcamStart(opts){
+  const box=document.getElementById('gradedCam'); if(!box) return false;
+  const gen=++gcamGen;
+  gcamRelease();
+  gcamErr(''); gcamMsg('Kamera wird gestartet …');
+  const snap=box.querySelector('#gCamSnap'), sw=box.querySelector('#gCamSwitch');
+  snap.disabled=true;
+  if(!navigator.mediaDevices?.getUserMedia){
+    gcamErr('Dieser Browser erlaubt hier keinen direkten Kamera-Zugriff (die Seite muss über https geöffnet sein). Nutze stattdessen „📱 Handy-Kamera öffnen“ oder „📷 Foto wählen …“.');
+    return false;
+  }
+  const devId=opts?.deviceId||'', facing=opts?.facing||gcamFacing||'environment';
+  const tries=[];
+  if(devId) tries.push({video:{deviceId:{exact:devId},width:{ideal:1920},height:{ideal:1440}},audio:false});
+  else tries.push({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1440}},audio:false});
+  if(!devId) tries.push({video:{facingMode:{ideal:facing}},audio:false});
+  tries.push({video:true,audio:false});
+  let stream=null, lastErr=null;
+  for(const c of tries){
+    try{ stream=await navigator.mediaDevices.getUserMedia(c); break; }catch(e){ lastErr=e; }
+    if(gen!==gcamGen) return false;
+  }
+  if(gen!==gcamGen||!document.getElementById('gradedCam')){ gcamStopTracks(stream); return false; }
+  if(!stream){
+    const name=lastErr?.name||'';
+    let msg;
+    if(name==='NotAllowedError'||name==='PermissionDeniedError') msg='Der Kamera-Zugriff wurde nicht erlaubt. Du kannst ihn in der Adresszeile des Browsers (Schloss-Symbol) freigeben und es erneut versuchen';
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError') msg='Es wurde keine Kamera gefunden. Schließe eine Webcam an';
+    else if(name==='NotReadableError'||name==='TrackStartError') msg='Die Kamera wird gerade von einem anderen Programm benutzt. Schließe es kurz';
+    else msg='Die Kamera konnte nicht gestartet werden'+(lastErr?.message?' ('+esc(lastErr.message)+')':'');
+    gcamErr(msg+'. <button type="button" class="btn sec small" id="gCamRetry" style="margin:6px 6px 0 0">Erneut versuchen</button> Am Handy klappt auch: <b>📱 Handy-Kamera öffnen</b> (unten).');
+    box.querySelector('#gCamRetry').onclick=()=>gcamStart({deviceId:gcamDeviceId,facing:gcamFacing});
+    return false;
+  }
+  gcamStream=stream;
+  const st=stream.getVideoTracks()[0]?.getSettings?.()||{};
+  if(st.deviceId) gcamDeviceId=st.deviceId;
+  if(st.facingMode) gcamFacing=st.facingMode;
+  const video=box.querySelector('#gCamVideo');
+  video.setAttribute('playsinline',''); video.muted=true; video.autoplay=true;
+  video.srcObject=stream;
+  try{ await video.play(); }catch(e){}
+  if(gen!==gcamGen){ return false; }
+  gcamMsg(''); box.querySelector('#gCamGuide')?.classList.remove('hidden');
+  snap.disabled=false; sw.disabled=false;
+  return true;
+}
+async function gcamSwitch(){
+  const sw=document.getElementById('gCamSwitch'); if(sw) sw.disabled=true;
+  let devs=[];
+  try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId); }catch(e){}
+  if(!document.getElementById('gradedCam')) return;
+  if(devs.length>1){
+    let idx=devs.findIndex(d=>d.deviceId===gcamDeviceId); if(idx<0) idx=0;
+    const next=devs[(idx+1)%devs.length];
+    gcamDeviceId=next.deviceId;
+    await gcamStart({deviceId:next.deviceId});
+  }else{
+    gcamDeviceId='';
+    gcamFacing=gcamFacing==='environment'?'user':'environment';
+    await gcamStart({deviceId:'',facing:gcamFacing});
+  }
+  if(sw&&document.getElementById('gCamSwitch')) sw.disabled=false;
+}
+async function gcamSnap(){
+  const video=document.getElementById('gCamVideo');
+  const w=video?.videoWidth||0, h=video?.videoHeight||0;
+  if(!gcamStream||!w||!h){ const i=document.getElementById('gCamInfo'); if(i) i.textContent='Das Kamerabild ist noch nicht bereit – bitte kurz warten.'; return; }
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  cv.getContext('2d').drawImage(video,0,0,w,h);
+  const blob=await new Promise(res=>{ try{ cv.toBlob(b=>res(b),'image/jpeg',0.95); }catch(e){ res(null); } });
+  const cb=gcamOnPhoto;
+  closeGradedCam(); // Kamera sofort aus (Licht geht aus)
+  if(!blob){ alert('Das Foto konnte nicht aufgenommen werden. Bitte erneut versuchen.'); return; }
+  if(cb) await cb(new File([blob],'kamera-foto.jpg',{type:'image/jpeg'}));
+}
+function openGradedCam(onPhoto){
+  closeGradedCam();
+  gcamOnPhoto=onPhoto; gcamDeviceId=''; gcamFacing='environment';
+  const box=document.createElement('div'); box.className='modal'; box.id='gradedCam'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Foto aufnehmen');
+  box.innerHTML='<div class="gcamdlg"><h2>📷 Foto aufnehmen</h2>'+
+    '<div class="gcamstage"><video id="gCamVideo" playsinline autoplay muted></video><div class="gcamguide hidden" id="gCamGuide"></div><div class="gcammsg" id="gCamMsg">Kamera wird gestartet …</div></div>'+
+    '<div class="gcamerr hidden" id="gCamErr"></div><div class="status" id="gCamInfo" style="text-align:center;margin-top:6px">Slab in den Rahmen halten und „📸 Auslösen“ drücken.</div>'+
+    '<div class="gcamacts"><button type="button" class="btn" id="gCamSnap" disabled>📸 Auslösen</button><button type="button" class="btn sec" id="gCamSwitch">🔄 Kamera wechseln</button><button type="button" class="btn sec" id="gCamCancel">Abbrechen</button></div>'+
+    '<div class="gcamnative">Klappt die Kamera nicht? <button type="button" id="gCamNative">📱 Handy-Kamera öffnen</button></div>'+
+    '</div>';
+  document.body.appendChild(box);
+  box.querySelector('#gCamSnap').onclick=()=>gcamSnap();
+  box.querySelector('#gCamSwitch').onclick=()=>gcamSwitch();
+  box.querySelector('#gCamCancel').onclick=()=>closeGradedCam();
+  box.querySelector('#gCamNative').onclick=()=>gcamNative();
+  box.addEventListener('click',e=>{ if(e.target===box) closeGradedCam(); });
+  gcamStart({facing:'environment'});
+  return box;
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('gradedCam')){ e.stopPropagation(); closeGradedCam(); } },true);
+window.addEventListener('pagehide',()=>closeGradedCam());
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&document.getElementById('gradedCam')) closeGradedCam(); });
+
 function gradedImgHtml(img,url){
   if(img) return '<img src="'+esc(img)+'" alt="Foto der Karte">';
   if(url) return '<img src="'+esc(url)+'" alt="TCGdex-Bild" onerror="imgFallback(this)"><div class="status">TCGdex-Bild (braucht Internet)</div>';
@@ -2802,8 +2956,8 @@ function openGradedEditor(id,file){
   const box=document.createElement('div'); box.className='modal'; box.id='gradedDlg'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
   const setNames=cat?Object.values(cat.sets).map(s=>s.name).filter(Boolean):[];
   box.innerHTML='<div class="gdlg"><h2>'+(old?'Gegradete Karte bearbeiten':'Gegradete Karte hinzufügen')+'</h2><div class="gform">'+
-    '<div class="gimgcol"><div class="gprev" id="gPrev"></div><div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn sec small" id="gPhoto">📷 Foto wählen …</button><button type="button" class="btn sec small'+(tcgUrl?'':' hidden')+'" id="gTcg">TCGdex-Bild verwenden</button><button type="button" class="btn sec small" id="gNoImg">Bild entfernen</button></div>'+
-    '<input type="file" id="gFile" accept="image/*" class="hidden"><div class="status" id="gImgInfo"></div></div>'+
+    '<div class="gimgcol"><div class="gprev" id="gPrev"></div><div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn small" id="gCam" title="Foto direkt mit der Webcam oder Handy-Kamera aufnehmen">📷 Foto aufnehmen</button><button type="button" class="btn sec small" id="gPhoto">📷 Foto wählen …</button><button type="button" class="btn sec small'+(tcgUrl?'':' hidden')+'" id="gTcg">TCGdex-Bild verwenden</button><button type="button" class="btn sec small" id="gNoImg">Bild entfernen</button></div>'+
+    '<input type="file" id="gFile" accept="image/*" class="hidden"><input type="file" id="gCamFile" accept="image/*" capture="environment" class="hidden"><div class="status" id="gImgInfo"></div></div>'+
     '<div class="gfields"><label>Grading-Firma<select id="gCo">'+GRADERS.map(g=>'<option value="'+g.v+'"'+(it.company===g.v?' selected':'')+'>'+esc(g.t)+'</option>').join('')+'<option value="__other"'+(isOther?' selected':'')+'>Andere (selbst eintragen) …</option></select></label>'+
     '<input id="gCoOther" placeholder="Name der Grading-Firma, z. B. SGC" value="'+esc(isOther?it.company:'')+'" class="'+(isOther?'':'hidden')+'">'+
     '<label>Bewertung (Note)<input id="gGrade" list="gGradeList" placeholder="z. B. 10 oder 9.5" value="'+esc(it.grade)+'"></label><datalist id="gGradeList">'+gradeList.map(g=>'<option value="'+g+'">').join('')+'</datalist>'+
@@ -2822,6 +2976,8 @@ function openGradedEditor(id,file){
     try{ const r=await compressImage(f,800,0.8); img=r.dataUrl; imgUrl=''; drawPrev(); q('#gImgInfo').textContent='Foto verkleinert auf '+r.w+' × '+r.h+' px (ca. '+Math.round(r.bytes/1024)+' KB).'; }
     catch(e){ q('#gImgInfo').textContent=''; alert(e.message); } };
   q('#gPhoto').onclick=()=>q('#gFile').click();
+  q('#gCam').onclick=()=>openGradedCam(takeFile);
+  q('#gCamFile').onchange=e=>{ takeFile(e.target.files[0]); e.target.value=''; };
   q('#gFile').onchange=e=>{ takeFile(e.target.files[0]); e.target.value=''; };
   q('#gTcg').onclick=()=>{ if(tcgUrl){ img=''; imgUrl=tcgUrl; drawPrev(); q('#gImgInfo').textContent='TCGdex-Bild wird verwendet (wird nicht gespeichert, braucht zum Anzeigen Internet).'; } };
   q('#gNoImg').onclick=()=>{ img=''; imgUrl=''; drawPrev(); q('#gImgInfo').textContent=''; };
@@ -3422,8 +3578,8 @@ function scanOpenDb(){
   return new Promise(res=>{
     if(typeof indexedDB==='undefined') return res(null);
     try{
-      const req=indexedDB.open(SCAN_DB_NAME,1);
-      req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains(SCAN_DB_STORE)) db.createObjectStore(SCAN_DB_STORE,{keyPath:'id'}); };
+      const req=indexedDB.open(SCAN_DB_NAME,SCAN_FP_VER);
+      req.onupgradeneeded=()=>{ const db=req.result; if(db.objectStoreNames.contains(SCAN_DB_STORE)) db.deleteObjectStore(SCAN_DB_STORE); db.createObjectStore(SCAN_DB_STORE,{keyPath:'id'}); };
       req.onsuccess=()=>res(req.result);
       req.onerror=()=>res(null);
     }catch(e){ res(null); }
@@ -3450,6 +3606,266 @@ async function scanDbPut(setId,rec){
       tx.onerror=()=>res(false);
     }catch(e){ res(false); }
   });
+}
+
+
+// ---------- Karten-Erkennung v2: 3 Bänder, schatteninvariante Farbanteile, lokaler Helligkeitskontrast ----------
+const SCAN_FP_VER=2;
+const SM_RW=36, SM_RH=50, SM_R=4;
+const SM_WORK_W=100; // Arbeitsbreite des Fotos (Tempo; Ergebnis bleibt gleich)
+const SM_SCALES=[1.0,0.96,0.92,0.88,0.84,0.80,0.76,0.72,0.68];
+const SM_STEP=0.04;
+const SM_MX=Math.floor(SM_RW*0.06), SM_MY=Math.floor(SM_RH*0.06);
+const SM_IW=SM_RW-2*SM_MX, SM_IH=SM_RH-2*SM_MY;
+const SM_BANDS=(()=>{ const b=[]; for(let k=0;k<3;k++) b.push([Math.floor(k*SM_IH/3),Math.floor((k+1)*SM_IH/3)]); return b; })();
+
+function smPyRound(x){ const f=Math.floor(x), d=x-f; if(d>0.5) return f+1; if(d<0.5) return f; return (f%2===0)?f:f+1; }
+
+// Bildquelle -> {w,h,data:Uint8ClampedArray RGBA}
+function smPixels(src){
+  const w=src.naturalWidth||src.videoWidth||src.width, h=src.naturalHeight||src.videoHeight||src.height;
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const cx=cv.getContext('2d',{willReadFrequently:true});
+  cx.drawImage(src,0,0);
+  return {w,h,data:cx.getImageData(0,0,w,h).data};
+}
+
+// Pillow-artiges Bilinear-Resampling (Dreiecksfilter, beim Verkleinern verbreitert) eines Ausschnitts -> 36x50 RGB (uint8-gerundet)
+function smCoeffs(inSize,outSize){
+  const scale=inSize/outSize, fs=Math.max(1,scale), sup=fs, out=[];
+  for(let xx=0;xx<outSize;xx++){
+    const center=(xx+0.5)*scale;
+    const xmin=Math.max(0,Math.floor(center-sup+0.5)), xmax=Math.min(inSize,Math.floor(center+sup+0.5));
+    const w=[]; let s=0;
+    for(let x=xmin;x<xmax;x++){ const t=Math.abs((x+0.5-center)/fs); const v=t<1?1-t:0; w.push(v); s+=v; }
+    if(s>0) for(let k=0;k<w.length;k++) w[k]/=s;
+    out.push({xmin,w:Float32Array.from(w)});
+  }
+  return {xmin:Int32Array.from(out.map(o=>o.xmin)), w:out.map(o=>o.w), idx:out.map(o=>o.xmin)};
+}
+const smCoeffCache=new Map();
+function smCoeffsC(inSize,outSize){ const k=inSize+'x'+outSize; let c=smCoeffCache.get(k); if(!c){ c=smCoeffs(inSize,outSize); smCoeffCache.set(k,c);} return c; }
+
+function smResizeCrop(img,x0,y0,cw,ch,rot180){
+  // Ausschnitt [x0, x0+cw) x [y0, y0+ch), optional 180° gedreht (entspricht photo[::-1,::-1] vorher)
+  const W=img.w, H=img.h, d=img.data;
+  const cx=smCoeffsC(cw,SM_RW), cy=smCoeffsC(ch,SM_RH);
+  const tmp=new Float32Array(ch*SM_RW*3);
+  for(let yy=0;yy<ch;yy++){
+    const sy=y0+yy;
+    const rowBase=rot180 ? ((H-1-sy)*W) : (sy*W);
+    const tb=yy*SM_RW*3;
+    for(let xx=0;xx<SM_RW;xx++){
+      const idx=cx.idx[xx], w=cx.w[xx], xmin=cx.xmin[xx], n=w.length;
+      let r=0,g=0,b=0;
+      for(let k=0;k<n;k++){
+        const sx=x0+xmin+k;
+        const px=rot180 ? (W-1-sx) : sx;
+        const o=(rowBase+px)*4, wk=w[k];
+        r+=wk*d[o]; g+=wk*d[o+1]; b+=wk*d[o+2];
+      }
+      const t=tb+xx*3;
+      tmp[t]=r; tmp[t+1]=g; tmp[t+2]=b;
+    }
+  }
+  const out=new Float32Array(SM_RW*SM_RH*3);
+  for(let yy=0;yy<SM_RH;yy++){
+    const w=cy.w[yy], ymin=cy.xmin[yy], n=w.length;
+    const ob=yy*SM_RW*3;
+    for(let xx=0;xx<SM_RW;xx++){
+      let r=0,g=0,b=0;
+      const xb=xx*3;
+      for(let k=0;k<n;k++){
+        const t=(ymin+k)*SM_RW*3+xb, wk=w[k];
+        r+=wk*tmp[t]; g+=wk*tmp[t+1]; b+=wk*tmp[t+2];
+      }
+      const o=ob+xb;
+      out[o]=Math.min(255,Math.floor(r+0.5)); out[o+1]=Math.min(255,Math.floor(g+0.5)); out[o+2]=Math.min(255,Math.floor(b+0.5));
+    }
+  }
+  return out;
+}
+
+// Box-Blur wie im Prototyp (Radius r, Fenster asymmetrisch [y-r-1, y+r-1], Rand geklemmt)
+function smBoxBlur(a,W,H,r,out){
+  const n=2*r+1, norm=1/(n*n);
+  const tmp=new Float32Array(W*H);
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      let s=0;
+      for(let k=-r-1;k<=r-1;k++){ let xx=x+k; if(xx<0) xx=0; else if(xx>=W) xx=W-1; s+=a[y*W+xx]; }
+      tmp[y*W+x]=s;
+    }
+  }
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      let s=0;
+      for(let k=-r-1;k<=r-1;k++){ let yy=y+k; if(yy<0) yy=0; else if(yy>=H) yy=H-1; s+=tmp[yy*W+x]; }
+      out[y*W+x]=s*norm;
+    }
+  }
+  return out;
+}
+
+// Merkmale eines 36x50-Bildes -> vorberechneter Vektor (pro Band: zn(r-Anteil), zn(g-Anteil), zn(lokaler Kontrast)), gewichtet
+const SM_LEN=SM_IW*SM_IH*3;
+function smFeatures(rgb){
+  const W=SM_RW,H=SM_RH,N=W*H;
+  const cr=new Float32Array(N), cg=new Float32Array(N), lum=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    const R=rgb[i*3],G=rgb[i*3+1],B=rgb[i*3+2], s=R+G+B+1e-3;
+    cr[i]=R/s; cg[i]=G/s;
+    lum[i]=0.299*R+0.587*G+0.114*B;
+  }
+  const m=smBoxBlur(lum,W,H,SM_R,new Float32Array(N));
+  const dd=new Float32Array(N);
+  for(let i=0;i<N;i++) dd[i]=lum[i]-m[i];
+  const d2=new Float32Array(N);
+  for(let i=0;i<N;i++) d2[i]=dd[i]*dd[i];
+  const sd=smBoxBlur(d2,W,H,SM_R,new Float32Array(N));
+  const ln=new Float32Array(N);
+  for(let i=0;i<N;i++) ln[i]=dd[i]/Math.sqrt(sd[i]+4.0);
+  const vec=new Float32Array(SM_LEN);
+  const chans=[cr,cg,ln];
+  const wts=[Math.sqrt(0.375/3),Math.sqrt(0.375/3),Math.sqrt(0.25/3)];
+  let p=0;
+  for(let b=0;b<3;b++){
+    const y0=SM_BANDS[b][0], y1=SM_BANDS[b][1];
+    for(let c=0;c<3;c++){
+      const src=chans[c], start=p, cnt=(y1-y0)*SM_IW;
+      let mean=0;
+      for(let y=y0;y<y1;y++) for(let x=0;x<SM_IW;x++){ const v=src[(y+SM_MY)*W+(x+SM_MX)]; vec[p++]=v; mean+=v; }
+      mean/=cnt;
+      let ss=0;
+      for(let i=start;i<p;i++){ vec[i]-=mean; ss+=vec[i]*vec[i]; }
+      const nrm=Math.sqrt(ss)+1e-6, f=wts[c]/nrm;
+      for(let i=start;i<p;i++) vec[i]*=f;
+    }
+  }
+  return vec;
+}
+function smDot(a,b){
+  let s0=0,s1=0,s2=0,s3=0,s4=0,s5=0,s6=0,s7=0;
+  const n=a.length; let i=0;
+  for(;i<=n-8;i+=8){ s0+=a[i]*b[i]; s1+=a[i+1]*b[i+1]; s2+=a[i+2]*b[i+2]; s3+=a[i+3]*b[i+3]; s4+=a[i+4]*b[i+4]; s5+=a[i+5]*b[i+5]; s6+=a[i+6]*b[i+6]; s7+=a[i+7]*b[i+7]; }
+  for(;i<n;i++) s0+=a[i]*b[i];
+  return s0+s1+s2+s3+s4+s5+s6+s7;
+}
+
+function smRefVector(src){
+  const img=smPixels(src);
+  return smFeatures(smResizeCrop(img,0,0,img.w,img.h,false));
+}
+
+function smCrops(W,H,scales,step){
+  const out=[];
+  for(const sc of scales){
+    const cw=W*sc, ch=H*sc;
+    const nx=(W-cw>1)?Math.max(1,Math.round((W-cw)/(W*step))+1):1;
+    const ny=(H-ch>1)?Math.max(1,Math.round((H-ch)/(H*step))+1):1;
+    for(let iy=0;iy<ny;iy++) for(let ix=0;ix<nx;ix++){
+      const x=nx===1?0:(W-cw)*ix/(nx-1);
+      const y=ny===1?0:(H-ch)*iy/(ny-1);
+      out.push([x,y,cw,ch]);
+    }
+  }
+  return out;
+}
+
+function smMatchPixels(img,refs,best,bestRot){
+  const cs=smCrops(img.w,img.h,SM_SCALES,SM_STEP);
+  const n=SM_LEN, R=refs.length;
+  const vecs=refs.map(r=>r.vec);
+  for(const rot of [0,180]){
+    for(const [x,y,cw,ch] of cs){
+      const x0=smPyRound(x), y0=smPyRound(y), x1=smPyRound(x+cw), y1=smPyRound(y+ch);
+      const q=smFeatures(smResizeCrop(img,x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0),rot===180));
+      let k=0;
+      for(;k+3<R;k+=4){
+        const r0=vecs[k],r1=vecs[k+1],r2=vecs[k+2],r3=vecs[k+3];
+        let a0=0,a1=0,a2=0,a3=0;
+        for(let i=0;i<n;i++){ const v=q[i]; a0+=v*r0[i]; a1+=v*r1[i]; a2+=v*r2[i]; a3+=v*r3[i]; }
+        if(a0>best[k]){ best[k]=a0; bestRot[k]=rot; }
+        if(a1>best[k+1]){ best[k+1]=a1; bestRot[k+1]=rot; }
+        if(a2>best[k+2]){ best[k+2]=a2; bestRot[k+2]=rot; }
+        if(a3>best[k+3]){ best[k+3]=a3; bestRot[k+3]=rot; }
+      }
+      for(;k<R;k++){
+        const s=smDot(q,vecs[k]);
+        if(s>best[k]){ best[k]=s; bestRot[k]=rot; }
+      }
+    }
+  }
+}
+
+function smMedian(arr){
+  const a=Float64Array.from(arr).sort();
+  const n=a.length; if(!n) return 0;
+  return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;
+}
+// Seitenverhältnis-Auffüllung für angeschnittene Karten (wie pad.py)
+function smLimitSize(img,tw){
+  if(img.w<=tw) return img;
+  const th=Math.max(1,Math.round(img.h*tw/img.w));
+  const cv=document.createElement('canvas'); cv.width=img.w; cv.height=img.h;
+  const cx=cv.getContext('2d');
+  cx.putImageData(new ImageData(img.data instanceof Uint8ClampedArray?img.data:new Uint8ClampedArray(img.data),img.w,img.h),0,0);
+  const o=document.createElement('canvas'); o.width=tw; o.height=th;
+  const ox=o.getContext('2d',{willReadFrequently:true});
+  ox.imageSmoothingEnabled=true; ox.imageSmoothingQuality='high';
+  ox.drawImage(cv,0,0,tw,th);
+  return {w:tw,h:th,data:ox.getImageData(0,0,tw,th).data};
+}
+function smPadVariants(img){
+  const out=[{name:'none',img}];
+  const target=63/88, asp=img.w/img.h;
+  const med=[0,1,2].map(c=>{ const v=new Float64Array(img.w*img.h); for(let i=0;i<v.length;i++) v[i]=img.data[i*4+c]; return smMedian(v); });
+  const mk=(W,H,ox,oy)=>{
+    const d=new Uint8ClampedArray(W*H*4);
+    for(let i=0;i<W*H;i++){ d[i*4]=med[0]; d[i*4+1]=med[1]; d[i*4+2]=med[2]; d[i*4+3]=255; }
+    for(let y=0;y<img.h;y++) for(let x=0;x<img.w;x++){
+      const s=(y*img.w+x)*4, t=((y+oy)*W+(x+ox))*4;
+      d[t]=img.data[s]; d[t+1]=img.data[s+1]; d[t+2]=img.data[s+2]; d[t+3]=255;
+    }
+    return {w:W,h:H,data:d};
+  };
+  if(asp>target*1.04){
+    const need=Math.round(img.w/target-img.h);
+    if(need>0){
+      out.push({name:'top',img:mk(img.w,img.h+need,0,need)});
+      out.push({name:'bottom',img:mk(img.w,img.h+need,0,0)});
+      out.push({name:'both',img:mk(img.w,img.h+need,0,Math.floor(need/2))});
+    }
+  }
+  if(asp<target*0.96){
+    const need=Math.round(img.h*target-img.w);
+    if(need>0){
+      out.push({name:'left',img:mk(img.w+need,img.h,need,0)});
+      out.push({name:'right',img:mk(img.w+need,img.h,0,0)});
+      out.push({name:'both',img:mk(img.w+need,img.h,Math.floor(need/2),0)});
+    }
+  }
+  return out;
+}
+
+// Foto gegen Referenzkarten: liefert [{ref,score,pct,rot180}] absteigend sortiert
+function scanMatchImage(src,refs){
+  let img=(src&&src.data&&src.w&&!(src instanceof Element))?src:smPixels(src);
+  img=smLimitSize(img,SM_WORK_W);
+  const valid=refs.filter(r=>r.vec&&r.vec.length===SM_LEN);
+  let chosen=null;
+  for(const v of smPadVariants(img)){
+    const best=new Float64Array(valid.length).fill(-9), bestRot=new Uint8Array(valid.length);
+    smMatchPixels(v.img,valid,best,bestRot);
+    let top=-99; for(let k=0;k<best.length;k++) if(best[k]>top) top=best[k];
+    if(!chosen||top>chosen.top) chosen={best,bestRot,top,name:v.name};
+  }
+  const scored=valid.map((r,k)=>{
+    const score=chosen?chosen.best[k]:0;
+    return {ref:r,score,pct:Math.round(Math.max(0,Math.min(1,score))*100),rot180:!!(chosen&&chosen.bestRot[k]===180),pad:chosen?chosen.name:'none'};
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  return scored;
 }
 
 // Beleuchtungstoleranter visueller Fingerabdruck über den inneren Kartenbereich (~7% Rand ignoriert)
@@ -4050,8 +4466,8 @@ async function scanEnsureSetFingerprints(setId,onProgress){
   const mem=scanFpMem.get(setId);
   if(mem&&mem.cards.length) return mem.cards;
   const cached=await scanDbGet(setId);
-  if(cached&&cached.cards?.length&&Date.now()-(cached.at||0)<30*DAY){
-    const restored=cached.cards.map(c=>({...c,col:new Float32Array(c.col),grad:new Float32Array(c.grad)}));
+  if(cached&&cached.fpVer===SCAN_FP_VER&&cached.cards?.length&&cached.cards.every(c=>c.vec&&c.vec.length===SM_LEN)&&Date.now()-(cached.at||0)<30*DAY){
+    const restored=cached.cards.map(c=>({...c,vec:new Float32Array(c.vec)}));
     scanFpMem.set(setId,{at:cached.at,cards:restored});
     return restored;
   }
@@ -4066,17 +4482,17 @@ async function scanEnsureSetFingerprints(setId,onProgress){
       const url=base+'/low.webp';
       try{
         const im=await scanLoadCorsImg(url);
-        const fp=scanFpFromCanvas(im,false);
-        refs.push({lid,name,img:url,tcgId,col:fp.col,grad:fp.grad});
+        const vec=smRefVector(im);
+        refs.push({lid,name,img:url,tcgId,vec});
       }catch(e){ /* fehlendes/gesperrtes Bild überspringen */ }
     }
     done++;
     if(onProgress) onProgress(done,total);
   });
   if(!refs.length) throw new Error('Es konnten keine Referenzbilder für dieses Set geladen werden (Internetverbindung prüfen).');
-  const rec={at:Date.now(),cards:refs};
+  const rec={at:Date.now(),fpVer:SCAN_FP_VER,cards:refs};
   scanFpMem.set(setId,rec);
-  await scanDbPut(setId,{at:rec.at,cards:refs.map(r=>({lid:r.lid,name:r.name,img:r.img,tcgId:r.tcgId,col:Array.from(r.col),grad:Array.from(r.grad)}))});
+  await scanDbPut(setId,{at:rec.at,fpVer:SCAN_FP_VER,cards:refs.map(r=>({lid:r.lid,name:r.name,img:r.img,tcgId:r.tcgId,vec:Array.from(r.vec)}))});
   return refs;
 }
 
@@ -4098,9 +4514,7 @@ async function scanEvaluate(customRefs){
     for(let i=0;i<scanShots.length;i++){
       const s=scanShots[i];
       const im=await loadImageEl(s.dataUrl);
-      const fp0=scanFpFromCanvas(im,false);
-      const fp180=scanFpFromCanvas(im,true);
-      const ranked=scanMatchFp(fp0,fp180,refs);
+      const ranked=scanMatchImage(im,refs);
       const best=ranked[0];
       const alts=ranked.slice(0,4).map(x=>({lid:x.ref.lid,name:x.ref.name,img:x.ref.img,tcgId:x.ref.tcgId,pct:x.pct,rot180:x.rot180}));
       const vars=best?cardVariants(scanSetId,best.ref.lid,cardInfo[best.ref.tcgId]):['Normal'];
@@ -4163,8 +4577,8 @@ function scanRenderResults(){
         '</div>'+
         '<div class="scan-alts"><span class="muted" style="font-size:12px">Top 3:</span>'+altHtml+'</div>'+
         '<div class="scan-res-controls">'+
-          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px">'+
-          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" style="flex:1 1 180px"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
+          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box">'+
+          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" style="flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
           '<select data-rvar="'+idx+'" aria-label="Variante">'+vars.map(v=>'<option value="'+esc(v)+'"'+(v===r.variant?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
           '<div class="row" style="gap:4px"><button type="button" class="btn sec small" data-rqtym="'+idx+'">−</button><input type="number" min="1" max="99" value="'+r.qty+'" data-rqty="'+idx+'" aria-label="Anzahl"><button type="button" class="btn sec small" data-rqtyb="'+idx+'">+</button></div>'+
         '</div>'+
@@ -4354,11 +4768,11 @@ document.addEventListener('keydown',e=>{
 });
 
 window.PK={getCol:()=>col,bulkTick,bulkPlan,undoBulk,setColCard,quickToggle,toggleColVariant,openColDialog,exportCol,importColText,colStats,missDupItems,cardVariants,normVariant,colToRows,cardNr,colMissItems,colMissText,copyText,openMissList,startedSetIds,showView,loadCatalog,loadSetCards,openSet,closeSet,openCardDialog,applyCardEdit,rowSetId,ownIndex,setStats,getCat:()=>cat,getSetCards:()=>setCards,parseCsv,toCards,diff,mergeCards,buildCsv,changeQuantity,deleteEntries,undoDeletion,getData:()=>data,exportCsv,filtered,importText:(t,name,date)=>importFile(new File([t],name||'test.csv',{lastModified:date||Date.now()})),cardPrice,entryValue,colSetValue,colTotals,putCardInfo,loadColPrices,infoOf,variantPrice,isWish,setWish,toggleWish,wishItems,wishText,tradeListText,tradeOffers,detectFriend,friendLists,friendListText,openFriendCompare,openTradeList,openWishList,openCardSearch,searchCards,searchLocal,valuableDups,isHighValue,seriesProgress,setComplete,rowInCol,HIGH_EUR,commitCol,cardImg,cardImgList,cardImgTag,setIdAlts,fillSetImages,IMG_LANGS,cardVarCodes,estimateVarCodes,estimateVarCodesForCard,finalizeSetVars,varDataIncomplete,rarityKey,isHoloOnlyRarity,isModernMainSet,setVarDataUntrusted,needsVariantRefresh,ensureSetVariants,varsEstCount,applyVariantPack,addToKorb,setKorbQty,removeFromKorb,emptyKorb,checkoutKorb,undoKorbHistory,syncKorb,korbText,getKorb:()=>korb,openKorb,exportKorbBackup,buildKorbBackup,importKorbBackup,exportFullBackup,buildFullBackup,importFullBackup,korbQtyOf,korbFreeOf,dupQtyOf,korbPieces,korbValue};
-Object.assign(window.PK,{getOrdner:()=>ordner,hasOrdner,setOrdner,toggleOrdner,mergeOrdner,parseOrdner,getGraded:()=>graded,saveGradedItem,deleteGradedItem,mergeGraded,parseGraded,openGradedEditor,openGradedZoom,renderGraded,exportGraded,importGradedText,compressImage,parsePriceDe,gradedFiltered,lsUsage,freeCacheSpace,getSync:()=>sync,currentStores,buildSyncPayload,buildSyncText,parseSyncText,mergeStores,applyStores,isDirty,syncCheck,syncResolve,syncLoadText,syncSaveManual,syncAttachHandle,syncConnect,syncDisconnect,openSyncDlg,syncUndoNow,storesHash,summarizeStores,activeBackend,syncState:()=>({state:syncState,pending:!!syncPending,perm:syncPerm,busy:syncBusy}),gdAvailable,fsSupported,
+Object.assign(window.PK,{getOrdner:()=>ordner,hasOrdner,setOrdner,toggleOrdner,mergeOrdner,parseOrdner,getGraded:()=>graded,saveGradedItem,deleteGradedItem,mergeGraded,parseGraded,openGradedEditor,openGradedZoom,openGradedCam,closeGradedCam,renderGraded,exportGraded,importGradedText,compressImage,parsePriceDe,gradedFiltered,lsUsage,freeCacheSpace,getSync:()=>sync,currentStores,buildSyncPayload,buildSyncText,parseSyncText,mergeStores,applyStores,isDirty,syncCheck,syncResolve,syncLoadText,syncSaveManual,syncAttachHandle,syncConnect,syncDisconnect,openSyncDlg,syncUndoNow,storesHash,summarizeStores,activeBackend,syncState:()=>({state:syncState,pending:!!syncPending,perm:syncPerm,busy:syncBusy}),gdAvailable,fsSupported,
   handyCheck,handyAdd,handyLater,handyUndoNow,getHandy:()=>({ids:handy.ids,active:Object.keys(handy.ids).filter(handyImported),pending:handyPending,undo:!!handyUndo}),__gdTestToken:(t,ro)=>{ gd.token=t; gd.exp=Date.now()+3600e3; gd.readonly=ro!==false; },
   gdState:()=>({valid:gdValid(),token:gd.token,exp:gd.exp,armed:gd.armed,renewing:!!gd.renewing,lastErr:gd.lastErr,email:sync.gdEmail||''}),__gdExpire:()=>{ gd.exp=Date.now()-1000; updateSyncUi(); },gdToken,gdConnect});
 Object.assign(window.PK,{scanComputeFp,scanFpFromCanvas,scanCompareFp,scanMatchFp,createAutoScanner,scanAddCaptureDataUrl,scanSetSet,scanEvaluate,scanSaveToCollection,scanSaveToDuplicates,scanBuildCsv,scanMergeDuplicateResults,scanRenderSetSelect,scanSetCurVariant,scanSetAllVariant,scanPickVariant,scanSetVariantChoices,scanGetShots:()=>scanShots.map(s=>({id:s.id,variant:s.variant})),scanGetCurVariant:()=>scanCurVariant,
-  scanGetState:()=>({setId:scanSetId,shots:scanShots.length,results:scanResults,running:scanRunning,rot:scanRot,mirror:scanMirror})});
+  scanMatchImage,smRefVector,scanFpVer:()=>SCAN_FP_VER,scanGetState:()=>({setId:scanSetId,shots:scanShots.length,results:scanResults,running:scanRunning,rot:scanRot,mirror:scanMirror})});
 </script>
 </body>
 </html>
