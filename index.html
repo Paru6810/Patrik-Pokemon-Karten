@@ -350,7 +350,8 @@ input.korbqty{width:52px;text-align:center}
 @media(max-width:480px){
   .scan-res{grid-template-columns:64px 64px minmax(0,1fr)}
   .scan-res-controls{flex-direction:column;align-items:stretch}
-  .scan-res-controls>*{width:100%;min-width:0;max-width:100%}
+  .scan-res-controls>*{width:100%;min-width:0;max-width:100%;flex:0 0 auto!important;height:auto;min-height:40px}
+  .scan-res-controls input[type="search"],.scan-res-controls select{height:42px;padding:8px 10px;font-size:14px}
   .scan-res-controls .row{width:auto;justify-content:flex-start}
   .scan-res-head .btn{flex:0 0 auto}
 }
@@ -360,6 +361,15 @@ input.korbqty{width:52px;text-align:center}
 .scan-res-controls>*{min-width:0;max-width:100%;box-sizing:border-box}
 .scan-alt{max-width:100%;min-width:0}
 .scan-alt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.scan-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.scan-tools .btn{min-height:38px}
+.scan-tools .btn.on{background:#f9a825;border-color:#ffd54f;color:#1a1a1a;font-weight:700}
+.scan-zoom{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;min-height:38px;flex:1 1 220px;max-width:100%;box-sizing:border-box}
+.scan-zoom input[type="range"]{flex:1 1 80px;min-width:60px;accent-color:var(--red)}
+.scan-zoom b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.scan-zoom.off{opacity:.55}
+.scan-torchhint{font-size:12px;color:var(--muted)}
+
 .scan-res-title{overflow-wrap:anywhere}
 .scan-res .simgbox{display:flex;flex-direction:column;align-items:center;gap:4px}
 .scan-res .simgbox img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#111}
@@ -376,6 +386,12 @@ input.korbqty{width:52px;text-align:center}
 .scan-alt:hover{border-color:var(--red2)}
 .scan-alt.sel{border-color:var(--green);background:#1b5e2044}
 .scan-alt img{width:22px;height:30px;object-fit:cover;border-radius:3px}
+@media(max-width:640px){
+  .scan-alts{flex-direction:column;align-items:stretch}
+  .scan-alt{width:100%;box-sizing:border-box;padding:6px 8px;font-size:13px}
+  .scan-alt span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.3}
+  .scan-alt img{width:26px;height:36px;flex:0 0 auto}
+}
 .scan-res-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .scan-res-controls select,.scan-res-controls input[type="search"]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;min-width:0;max-width:100%;box-sizing:border-box}
 .scan-res-controls input[type="number"]{width:58px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit;text-align:center}
@@ -541,6 +557,15 @@ input.korbqty{width:52px;text-align:center}
           <button type="button" class="btn sec" id="scanCamSwitch" title="Zur nächsten Kamera wechseln (z. B. Rück- / Frontkamera)">🔄 Kamera wechseln</button>
           <button type="button" class="btn sec" id="scanRotBtn" title="Bild um 90° drehen">↻ 0°</button>
           <button type="button" class="btn sec" id="scanMirrorBtn" title="Bild horizontal spiegeln">⇄ Spiegeln</button>
+        </div>
+
+        <div class="scan-tools" id="scanCamTools">
+          <button type="button" class="btn sec" id="scanTorchBtn" disabled aria-pressed="false" title="Licht (Taschenlampe) der Kamera einschalten, damit Schatten auf der Karte verschwinden">🔦 Licht</button>
+          <label class="scan-zoom off" id="scanZoomWrap" title="Heranzoomen, damit die Karte den Rahmen füllt">🔍 Zoom
+            <input type="range" id="scanZoom" min="1" max="3" step="0.1" value="1" disabled aria-label="Zoom">
+            <b id="scanZoomVal">1,0×</b>
+          </label>
+          <span class="scan-torchhint" id="scanTorchHint"></span>
         </div>
 
         <div class="scan-varbar" id="scanVarBar">
@@ -3848,17 +3873,105 @@ function smPadVariants(img){
   return out;
 }
 
-// Foto gegen Referenzkarten: liefert [{ref,score,pct,rot180}] absteigend sortiert
-function scanMatchImage(src,refs){
-  let img=(src&&src.data&&src.w&&!(src instanceof Element))?src:smPixels(src);
-  img=smLimitSize(img,SM_WORK_W);
-  const valid=refs.filter(r=>r.vec&&r.vec.length===SM_LEN);
+// ---------- Karten-Lokalisierung: kleine Karte vor gleichmäßigem Untergrund finden ----------
+// Sucht das Rechteck im Kartenformat 63:88, dessen vier Kanten am stärksten sind (Farbanteil-Kanten,
+// dadurch unempfindlich gegen Helligkeit/Schatten). Nur wenn die Karte deutlich kleiner als der Rahmen ist
+// und die Kanten klar sind, wird um dieses Rechteck herum mit der bestehenden Erkennung verglichen.
+const SM_LOC_W=72;
+function smLocalizeCard(img){
+  const W0=SM_LOC_W, H0=Math.max(8,Math.round(img.h*W0/img.w));
+  const W=img.w,H=img.h,d=img.data;
+  const F=new Float32Array(W0*H0*3);
+  for(let y=0;y<H0;y++){
+    const sy0=Math.floor(y*H/H0), sy1=Math.max(sy0+1,Math.floor((y+1)*H/H0));
+    for(let x=0;x<W0;x++){
+      const sx0=Math.floor(x*W/W0), sx1=Math.max(sx0+1,Math.floor((x+1)*W/W0));
+      let r=0,g=0,b=0,n=0;
+      for(let yy=sy0;yy<sy1;yy++) for(let xx=sx0;xx<sx1;xx++){ const o=(yy*W+xx)*4; r+=d[o]; g+=d[o+1]; b+=d[o+2]; n++; }
+      r/=n; g/=n; b/=n;
+      const s=r+g+b+1, t=(y*W0+x)*3;
+      F[t]=r/s; F[t+1]=b/s; F[t+2]=(0.299*r+0.587*g+0.114*b)/255*0.6;
+    }
+  }
+  const gx=new Float32Array(W0*H0), gy=new Float32Array(W0*H0);
+  for(let y=0;y<H0;y++) for(let x=1;x<W0-1;x++){
+    let v=0; for(let c=0;c<3;c++) v+=Math.abs(F[(y*W0+x+1)*3+c]-F[(y*W0+x-1)*3+c]);
+    gx[y*W0+x]=v;
+  }
+  for(let y=1;y<H0-1;y++) for(let x=0;x<W0;x++){
+    let v=0; for(let c=0;c<3;c++) v+=Math.abs(F[((y+1)*W0+x)*3+c]-F[((y-1)*W0+x)*3+c]);
+    gy[y*W0+x]=v;
+  }
+  // Integralbilder: Spaltensummen von gx, Zeilensummen von gy
+  const cx=new Float64Array((H0+1)*W0); // cx[(y)*W0+x] = Summe gx[0..y-1][x]
+  for(let x=0;x<W0;x++) for(let y=0;y<H0;y++) cx[(y+1)*W0+x]=cx[y*W0+x]+gx[y*W0+x];
+  const ry=new Float64Array(H0*(W0+1));
+  for(let y=0;y<H0;y++) for(let x=0;x<W0;x++) ry[y*(W0+1)+x+1]=ry[y*(W0+1)+x]+gy[y*W0+x];
+  let best={score:0,sc:1,x:0,y:0,w:W0,h:H0};
+  for(let sc=0.40;sc<=0.725;sc+=0.02){
+    const cw=Math.round(W0*sc), ch=Math.round(H0*sc);
+    if(cw<8||ch<10||ch-4<=0||cw-4<=0) continue;
+    for(let y=0;y+ch<=H0;y++){
+      const y0=y+2, y1=y+ch-2;
+      const top=y, bot=Math.min(H0-1,y+ch);
+      for(let x=0;x+cw<=W0;x++){
+        const L=(cx[y1*W0+x]-cx[y0*W0+x])/(y1-y0);
+        const xr=Math.min(W0-1,x+cw);
+        const R=(cx[y1*W0+xr]-cx[y0*W0+xr])/(y1-y0);
+        const x0=x+2, x1=x+cw-2;
+        const T=(ry[top*(W0+1)+x1]-ry[top*(W0+1)+x0])/(x1-x0);
+        const B=(ry[bot*(W0+1)+x1]-ry[bot*(W0+1)+x0])/(x1-x0);
+        const v=L+R+T+B;
+        if(v>best.score) best={score:v,sc,x,y,w:cw,h:ch};
+      }
+    }
+  }
+  return {score:best.score,scale:best.w/W0,x:best.x/W0*W,y:best.y/H0*H,w:best.w/W0*W,h:best.h/H0*H};
+}
+function smCropPixels(img,x,y,w,h){
+  const x0=Math.max(0,Math.round(x)), y0=Math.max(0,Math.round(y));
+  const x1=Math.min(img.w,Math.round(x+w)), y1=Math.min(img.h,Math.round(y+h));
+  const cw=Math.max(1,x1-x0), ch=Math.max(1,y1-y0);
+  const out=new Uint8ClampedArray(cw*ch*4);
+  for(let yy=0;yy<ch;yy++){
+    const s=((yy+y0)*img.w+x0)*4;
+    out.set(img.data.subarray(s,s+cw*4),yy*cw*4);
+  }
+  return {w:cw,h:ch,data:out};
+}
+function smRunMatch(img,valid){
   let chosen=null;
   for(const v of smPadVariants(img)){
     const best=new Float64Array(valid.length).fill(-9), bestRot=new Uint8Array(valid.length);
     smMatchPixels(v.img,valid,best,bestRot);
     let top=-99; for(let k=0;k<best.length;k++) if(best[k]>top) top=best[k];
     if(!chosen||top>chosen.top) chosen={best,bestRot,top,name:v.name};
+  }
+  return chosen;
+}
+const SM_LOC_MIN_EDGE=1.85, SM_LOC_MIN_SCORE=0.55;
+
+// Foto gegen Referenzkarten: liefert [{ref,score,pct,rot180}] absteigend sortiert
+function scanMatchImage(src,refs){
+  let img=(src&&src.data&&src.w&&!(src instanceof Element))?src:smPixels(src);
+  const full=img;
+  img=smLimitSize(img,SM_WORK_W);
+  const valid=refs.filter(r=>r.vec&&r.vec.length===SM_LEN);
+  let chosen=smRunMatch(img,valid);
+  // Kleine Karte im Bild? Rechteck suchen und zusätzlich dort vergleichen.
+  if(valid.length){
+    try{
+      const loc=smLocalizeCard(img);
+      if(loc.scale<=0.70&&loc.score>=SM_LOC_MIN_EDGE){
+        // Ausschnitt mit kleinem Rand (3 %), Seitenverhältnis bleibt erhalten
+        const mx=loc.w*0.03, my=loc.h*0.03;
+        let crop=smCropPixels(full,loc.x/img.w*full.w-mx/img.w*full.w,loc.y/img.h*full.h-my/img.h*full.h,(loc.w+2*mx)/img.w*full.w,(loc.h+2*my)/img.h*full.h);
+        crop=smLimitSize(crop,SM_WORK_W);
+        const c2=smRunMatch(crop,valid);
+        if(c2&&chosen&&c2.top>=SM_LOC_MIN_SCORE&&c2.top>chosen.top){ c2.name='loc'; chosen=c2; }
+        else if(c2&&!chosen) chosen=c2;
+      }
+    }catch(e){}
   }
   const scored=valid.map((r,k)=>{
     const score=chosen?chosen.best[k]:0;
@@ -4126,7 +4239,12 @@ function scanDrawTransformedVideo(video,ctx,cw,ch){
   ctx.translate(cw/2,ch/2);
   if(scanMirror) ctx.scale(-1,1);
   if(scanRot) ctx.rotate(scanRot*Math.PI/180);
-  ctx.drawImage(video,-dw/2,-dh/2,dw,dh);
+  // Digitaler Zoom: nur die Bildmitte wird vergrößert gezeichnet (gilt für Vorschau UND Foto)
+  const dz=scanDigitalZoom>1?scanDigitalZoom:1;
+  if(dz>1){
+    const sw=vw/dz, sh=vh/dz;
+    ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,-dw/2,-dh/2,dw,dh);
+  }else ctx.drawImage(video,-dw/2,-dh/2,dw,dh);
   ctx.restore();
 }
 function scanDrawOverlay(ctx,cw,ch,state){
@@ -4308,14 +4426,92 @@ async function scanStartCamera(opts){
   scanSyncAutoCfg();
   scanAutoInst.reset();
   scanSetPill($('#scanAutoToggle').checked?'Live-Scan aktiv – Karte in Rahmen legen':'Kamera aktiv – Foto mit Knopf oder Leertaste','');
+  scanSetupCamTools();
   scanLoop();
   return true;
 }
 
+// ---------- Licht (Taschenlampe) & Zoom ----------
+let scanTorchOn=false, scanTorchSupported=false;
+let scanZoomMode='digital', scanDigitalZoom=1, scanHwZoom=null;
+function scanVideoTrack(){ return scanStream?.getVideoTracks?.()[0]||null; }
+function scanUpdateCamTools(){
+  const tb=$('#scanTorchBtn'), hint=$('#scanTorchHint'), zr=$('#scanZoom'), zw=$('#scanZoomWrap');
+  if(tb){
+    tb.disabled=!(scanRunning&&scanTorchSupported);
+    tb.classList.toggle('on',scanTorchOn);
+    tb.setAttribute('aria-pressed',String(scanTorchOn));
+    tb.textContent=scanTorchOn?'🔦 Licht aus':'🔦 Licht';
+  }
+  if(hint) hint.textContent=(scanRunning&&!scanTorchSupported)?'Licht wird von dieser Kamera / diesem Browser nicht unterstützt.':'';
+  if(zr){
+    zr.disabled=!scanRunning;
+    zw?.classList.toggle('off',!scanRunning);
+  }
+}
+function scanSetupCamTools(){
+  const track=scanVideoTrack();
+  let caps={};
+  try{ caps=track?.getCapabilities?.()||{}; }catch(e){ caps={}; }
+  scanTorchSupported=!!(caps&&caps.torch);
+  scanTorchOn=false;
+  const z=caps&&caps.zoom;
+  const zr=$('#scanZoom');
+  if(z&&typeof z==='object'&&z.max>z.min&&z.max>1){
+    scanZoomMode='hw'; scanHwZoom={min:z.min,max:z.max,step:z.step||0.1};
+    scanDigitalZoom=1;
+    if(zr){ zr.min=String(z.min); zr.max=String(Math.min(z.max,Math.max(z.min*4,3))); zr.step=String(z.step||0.1); }
+    const st=track.getSettings?.()||{};
+    if(zr) zr.value=String(st.zoom||z.min);
+  }else{
+    scanZoomMode='digital'; scanHwZoom=null; scanDigitalZoom=1;
+    if(zr){ zr.min='1'; zr.max='3'; zr.step='0.1'; zr.value='1'; }
+  }
+  scanShowZoomVal();
+  scanUpdateCamTools();
+}
+function scanShowZoomVal(){
+  const zr=$('#scanZoom'), v=$('#scanZoomVal');
+  if(zr&&v) v.textContent=Number(zr.value).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+'×'+(scanZoomMode==='digital'&&scanRunning?' digital':'');
+}
+async function scanSetZoom(val){
+  val=Number(val)||1;
+  if(scanZoomMode==='hw'&&scanRunning){
+    const track=scanVideoTrack();
+    try{ await track.applyConstraints({advanced:[{zoom:val}]}); }
+    catch(e){ try{ await track.applyConstraints({zoom:val}); }catch(e2){} }
+  }else{
+    scanDigitalZoom=Math.max(1,val);
+  }
+  scanShowZoomVal();
+  if(scanAutoInst) scanAutoInst.reset();
+}
+async function scanSetTorch(on){
+  const track=scanVideoTrack();
+  if(!track||!scanTorchSupported) return false;
+  try{
+    await track.applyConstraints({advanced:[{torch:!!on}]});
+    scanTorchOn=!!on;
+  }catch(e){
+    scanTorchSupported=false; scanTorchOn=false;
+  }
+  scanUpdateCamTools();
+  return scanTorchOn;
+}
+function scanTurnTorchOff(){
+  const track=scanVideoTrack();
+  if(track&&scanTorchOn){ try{ track.applyConstraints({advanced:[{torch:false}]}).catch(()=>{}); }catch(e){} }
+  scanTorchOn=false;
+}
+
 function scanStopCamera(silent){
   if(scanRaf){ cancelAnimationFrame(scanRaf); scanRaf=0; }
+  scanTurnTorchOff();
   if(scanStream){ for(const t of scanStream.getTracks()) try{t.stop();}catch(e){} scanStream=null; }
   scanRunning=false;
+  scanDigitalZoom=1; scanTorchSupported=false;
+  if($('#scanZoom')){ $('#scanZoom').value=$('#scanZoom').min||'1'; scanShowZoomVal(); }
+  scanUpdateCamTools();
   const video=$('#scanVideo'); if(video) video.srcObject=null;
   if(!silent){
     $('#scanPlaceholder')?.classList.remove('hidden');
@@ -4577,8 +4773,8 @@ function scanRenderResults(){
         '</div>'+
         '<div class="scan-alts"><span class="muted" style="font-size:12px">Top 3:</span>'+altHtml+'</div>'+
         '<div class="scan-res-controls">'+
-          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box">'+
-          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" style="flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
+          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box" class="scan-manq">'+
+          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" class="scan-mansel" style="flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
           '<select data-rvar="'+idx+'" aria-label="Variante">'+vars.map(v=>'<option value="'+esc(v)+'"'+(v===r.variant?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
           '<div class="row" style="gap:4px"><button type="button" class="btn sec small" data-rqtym="'+idx+'">−</button><input type="number" min="1" max="99" value="'+r.qty+'" data-rqty="'+idx+'" aria-label="Anzahl"><button type="button" class="btn sec small" data-rqtyb="'+idx+'">+</button></div>'+
         '</div>'+
@@ -4697,6 +4893,8 @@ $('#scanCamSwitch').onclick=()=>scanSwitchCamera();
 $('#scanRotBtn').onclick=()=>{ scanRot=(scanRot+90)%360; $('#scanRotBtn').textContent='↻ '+scanRot+'°'; if(scanAutoInst) scanAutoInst.reset(); };
 $('#scanMirrorBtn').onclick=()=>{ scanMirror=!scanMirror; $('#scanMirrorBtn').classList.toggle('btn',true); $('#scanMirrorBtn').style.borderColor=scanMirror?'var(--red2)':''; if(scanAutoInst) scanAutoInst.reset(); };
 $('#scanBgBtn').onclick=()=>scanMemorizeBg();
+$('#scanTorchBtn').onclick=()=>scanSetTorch(!scanTorchOn);
+$('#scanZoom').oninput=e=>scanSetZoom(e.target.value);
 $('#scanAutoToggle').onchange=()=>{ scanSyncAutoCfg(); scanAutoInst.reset(); if(scanRunning) scanSetPill($('#scanAutoToggle').checked?'Live-Scan aktiv – Karte in Rahmen legen':'Manueller Modus – Foto mit Knopf oder Leertaste',''); };
 $('#scanSens').onchange=()=>scanSyncAutoCfg();
 $('#scanHold').oninput=e=>{ $('#scanHoldVal').textContent=e.target.value+' ms'; scanSyncAutoCfg(); };
@@ -4772,7 +4970,7 @@ Object.assign(window.PK,{getOrdner:()=>ordner,hasOrdner,setOrdner,toggleOrdner,m
   handyCheck,handyAdd,handyLater,handyUndoNow,getHandy:()=>({ids:handy.ids,active:Object.keys(handy.ids).filter(handyImported),pending:handyPending,undo:!!handyUndo}),__gdTestToken:(t,ro)=>{ gd.token=t; gd.exp=Date.now()+3600e3; gd.readonly=ro!==false; },
   gdState:()=>({valid:gdValid(),token:gd.token,exp:gd.exp,armed:gd.armed,renewing:!!gd.renewing,lastErr:gd.lastErr,email:sync.gdEmail||''}),__gdExpire:()=>{ gd.exp=Date.now()-1000; updateSyncUi(); },gdToken,gdConnect});
 Object.assign(window.PK,{scanComputeFp,scanFpFromCanvas,scanCompareFp,scanMatchFp,createAutoScanner,scanAddCaptureDataUrl,scanSetSet,scanEvaluate,scanSaveToCollection,scanSaveToDuplicates,scanBuildCsv,scanMergeDuplicateResults,scanRenderSetSelect,scanSetCurVariant,scanSetAllVariant,scanPickVariant,scanSetVariantChoices,scanGetShots:()=>scanShots.map(s=>({id:s.id,variant:s.variant})),scanGetCurVariant:()=>scanCurVariant,
-  scanMatchImage,smRefVector,scanFpVer:()=>SCAN_FP_VER,scanGetState:()=>({setId:scanSetId,shots:scanShots.length,results:scanResults,running:scanRunning,rot:scanRot,mirror:scanMirror})});
+  scanMatchImage,smRefVector,scanFpVer:()=>SCAN_FP_VER,scanGetState:()=>({setId:scanSetId,shots:scanShots.length,results:scanResults,running:scanRunning,rot:scanRot,mirror:scanMirror,torch:scanTorchOn,torchSupported:scanTorchSupported,zoomMode:scanZoomMode,digitalZoom:scanDigitalZoom}),scanSetTorch,scanSetZoom});
 </script>
 </body>
 </html>
