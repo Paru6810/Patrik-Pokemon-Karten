@@ -351,7 +351,7 @@ input.korbqty{width:52px;text-align:center}
   .scan-res{grid-template-columns:64px 64px minmax(0,1fr)}
   .scan-res-controls{flex-direction:column;align-items:stretch}
   .scan-res-controls>*{width:100%;min-width:0;max-width:100%;flex:0 0 auto!important;height:auto;min-height:40px}
-  .scan-res-controls input[type="search"],.scan-res-controls select{height:42px;padding:8px 10px;font-size:14px}
+  .scan-res-controls input[type="search"],.scan-res-controls select{height:42px!important;max-height:42px;flex:0 0 auto!important;flex-basis:auto!important;padding:8px 10px;font-size:14px}
   .scan-res-controls .row{width:auto;justify-content:flex-start}
   .scan-res-head .btn{flex:0 0 auto}
 }
@@ -394,6 +394,8 @@ input.korbqty{width:52px;text-align:center}
 }
 .scan-res-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .scan-res-controls select,.scan-res-controls input[type="search"]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;min-width:0;max-width:100%;box-sizing:border-box}
+.scan-res-controls input.scan-manq{flex:1 1 160px}
+.scan-res-controls select.scan-mansel{flex:1 1 180px}
 .scan-res-controls input[type="number"]{width:58px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit;text-align:center}
 .scan-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .scan-actions .btn{min-height:44px;padding:10px 16px;font-weight:600}
@@ -3210,7 +3212,7 @@ document.addEventListener('pointerdown',e=>{
 async function gdFindFile(){ if(gd.fileId) return gd.fileId; const q=encodeURIComponent("name='"+SYNC_FILE+"' and trashed=false");
   const r=await (await gdFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)')).json(); gd.fileId=r.files?.[0]?.id||null; return gd.fileId; }
 const gdriveBackend={kind:'gdrive',label:()=>'Google Drive: '+SYNC_FILE,
-  async read(){ const id=await gdFindFile(); if(!id) return {text:''}; return {text:await (await gdFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).text()}; },
+  async read(){ gd.fileId=null; const id=await gdFindFile(); if(!id) return {text:''}; return {text:await (await gdFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).text()}; },
   async write(t){ const id=await gdFindFile();
     if(id){ await gdFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:t}); return; }
     const b='pk'+Date.now().toString(36), body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:SYNC_FILE,mimeType:'application/json'})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+t+'\r\n--'+b+'--';
@@ -3949,6 +3951,65 @@ function smRunMatch(img,valid){
   }
   return chosen;
 }
+
+function smFindBrightCard(img){
+  const W=img.w, H=img.h, d=img.data;
+  if(W<24||H<24) return null;
+  const lum=new Float32Array(W*H);
+  for(let i=0,p=0;i<lum.length;i++,p+=4) lum[i]=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];
+  const pct=(arr,p)=>{ const a=Array.from(arr).sort((x,y)=>x-y); if(!a.length) return 0; return a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*p)))]; };
+  const runs=(on)=>{
+    const out=[]; let i=0;
+    while(i<on.length){
+      if(on[i]){ let j=i; while(j<on.length&&on[j]) j++; out.push([i,j-1]); i=j; }
+      else i++;
+    }
+    return out;
+  };
+  const yA=Math.floor(H*0.45), yB=Math.max(yA+2,Math.floor(H*0.92));
+  const cm=new Float32Array(W);
+  for(let x=0;x<W;x++){ let s=0; for(let y=yA;y<yB;y++) s+=lum[y*W+x]; cm[x]=s/(yB-yA); }
+  const bg=pct(cm,0.20), hi=pct(cm,0.85);
+  if(hi-bg<28) return null;
+  const thr=bg+0.35*(hi-bg);
+  const cr=runs(Array.from(cm,v=>v>thr));
+  if(!cr.length) return null;
+  cr.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+  const x0=cr[0][0], x1=cr[0][1];
+  const cw=x1-x0+1;
+  if(cw<W*0.28 || cw>W*0.86) return null;
+  const rm=new Float32Array(H);
+  for(let y=0;y<H;y++){ let s=0; for(let x=x0;x<=x1;x++) s+=lum[y*W+x]; rm[y]=s/cw; }
+  const bg2=pct(rm,0.15), hi2=pct(rm,0.80);
+  if(hi2-bg2<28) return null;
+  const thr2=bg2+0.32*(hi2-bg2);
+  let rr=runs(Array.from(rm,v=>v>thr2));
+  const lower=rr.filter(r=>(r[0]+r[1])/2>H*0.30);
+  if(lower.length) rr=lower;
+  if(!rr.length) return null;
+  rr.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+  let y0=rr[0][0], y1=rr[0][1];
+  const expH=cw/(63/88);
+  if((y1-y0+1) < expH*0.92) y1=Math.min(H-1, Math.round(y0+expH-1));
+  const ch=y1-y0+1;
+  const asp=cw/ch;
+  if(asp<0.60 || asp>0.84) return null;
+  // Umgebung links/rechts neben der Karte muss dunkel sein (schwarze Halterung)
+  const side=[];
+  const mid0=Math.floor(y0+ch*0.15), mid1=Math.floor(y0+ch*0.85);
+  for(let y=mid0;y<mid1;y++){
+    for(let x=0;x<Math.max(0,x0-2);x++) side.push(lum[y*W+x]);
+    for(let x=Math.min(W,x1+3);x<W;x++) side.push(lum[y*W+x]);
+  }
+  if(side.length<8) return null;
+  const sideMed=pct(side,0.5);
+  let cardSum=0, cardN=0;
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ cardSum+=lum[y*W+x]; cardN++; }
+  const cardMed=cardSum/cardN;
+  if(sideMed>62 || cardMed<sideMed+32) return null;
+  return {x:x0,y:y0,w:cw,h:ch,sideMed,cardMed};
+}
+
 const SM_LOC_MIN_EDGE=1.85, SM_LOC_MIN_SCORE=0.55;
 
 // Foto gegen Referenzkarten: liefert [{ref,score,pct,rot180}] absteigend sortiert
@@ -3962,7 +4023,15 @@ function scanMatchImage(src,refs){
   if(valid.length){
     try{
       const loc=smLocalizeCard(img);
-      if(loc.scale<=0.70&&loc.score>=SM_LOC_MIN_EDGE){
+      // Helle Karte auf schwarzer Halterung: Rechteck über Helligkeit, Holzstreifen oben wird ignoriert.
+      const bright=smFindBrightCard(img);
+      if(bright){
+        const mx=bright.w*0.02, my=bright.h*0.02;
+        let crop=smCropPixels(full,(bright.x-mx)/img.w*full.w,(bright.y-my)/img.h*full.h,(bright.w+2*mx)/img.w*full.w,(bright.h+2*my)/img.h*full.h);
+        crop=smLimitSize(crop,SM_WORK_W);
+        const cb=smRunMatch(crop,valid);
+        if(cb&&(!chosen||cb.top>chosen.top)){ cb.name='bright'; chosen=cb; }
+      }else if(loc.scale<=0.70&&loc.score>=SM_LOC_MIN_EDGE){
         // Ausschnitt mit kleinem Rand (3 %), Seitenverhältnis bleibt erhalten
         const mx=loc.w*0.03, my=loc.h*0.03;
         let crop=smCropPixels(full,loc.x/img.w*full.w-mx/img.w*full.w,loc.y/img.h*full.h-my/img.h*full.h,(loc.w+2*mx)/img.w*full.w,(loc.h+2*my)/img.h*full.h);
@@ -4467,6 +4536,12 @@ function scanSetupCamTools(){
     scanZoomMode='digital'; scanHwZoom=null; scanDigitalZoom=1;
     if(zr){ zr.min='1'; zr.max='3'; zr.step='0.1'; zr.value='1'; }
   }
+  const saved=Number(localStorage.getItem('pk_scan_zoom'));
+  if(zr&&saved>=1){
+    const mn=Number(zr.min)||1, mx=Number(zr.max)||3;
+    zr.value=String(Math.min(mx,Math.max(mn,saved)));
+    scanSetZoom(zr.value);
+  }
   scanShowZoomVal();
   scanUpdateCamTools();
 }
@@ -4483,6 +4558,7 @@ async function scanSetZoom(val){
   }else{
     scanDigitalZoom=Math.max(1,val);
   }
+  try{ localStorage.setItem('pk_scan_zoom', String(val)); }catch(e){}
   scanShowZoomVal();
   if(scanAutoInst) scanAutoInst.reset();
 }
@@ -4773,8 +4849,8 @@ function scanRenderResults(){
         '</div>'+
         '<div class="scan-alts"><span class="muted" style="font-size:12px">Top 3:</span>'+altHtml+'</div>'+
         '<div class="scan-res-controls">'+
-          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box" class="scan-manq">'+
-          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" class="scan-mansel" style="flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
+          '<input type="search" data-rmanq="'+idx+'" placeholder="Andere Karte im Set suchen …" style="min-width:0;max-width:100%;box-sizing:border-box" class="scan-manq">'+
+          '<select data-rmansel="'+idx+'" aria-label="Karte manuell wählen" class="scan-mansel" style="min-width:0;max-width:100%;box-sizing:border-box"><option value="">Manuell im Set wählen …</option>'+allCards.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===r.lid?' selected':'')+'>#'+esc(c[0])+' '+esc(c[1])+'</option>').join('')+'</select>'+
           '<select data-rvar="'+idx+'" aria-label="Variante">'+vars.map(v=>'<option value="'+esc(v)+'"'+(v===r.variant?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
           '<div class="row" style="gap:4px"><button type="button" class="btn sec small" data-rqtym="'+idx+'">−</button><input type="number" min="1" max="99" value="'+r.qty+'" data-rqty="'+idx+'" aria-label="Anzahl"><button type="button" class="btn sec small" data-rqtyb="'+idx+'">+</button></div>'+
         '</div>'+
