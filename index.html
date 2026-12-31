@@ -3210,7 +3210,7 @@ document.addEventListener('pointerdown',e=>{
   gdRenew('click').catch(()=>{});
 },true);
 async function gdFindFile(){ if(gd.fileId) return gd.fileId; const q=encodeURIComponent("name='"+SYNC_FILE+"' and trashed=false");
-  const r=await (await gdFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)')).json(); gd.fileId=r.files?.[0]?.id||null; return gd.fileId; }
+  const r=await (await gdFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)')).json(); gd.fileId=r.files?.[0]?.id||null; gd.fileCount=(r.files||[]).length; return gd.fileId; }
 const gdriveBackend={kind:'gdrive',label:()=>'Google Drive: '+SYNC_FILE,
   async read(){ gd.fileId=null; const id=await gdFindFile(); if(!id) return {text:''}; return {text:await (await gdFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).text()}; },
   async write(t){ const id=await gdFindFile();
@@ -3295,7 +3295,8 @@ async function syncCheck(reason){
   try{
     const r=await be.read(); remote=parseSyncText(r.text); dirty=isDirty();
     if(!remote){ await syncWriteNow(be); return true; }
-    if(remote.savedAt===sync.lastSyncAt){ if(dirty&&(sync.auto||reason==='manual')) await syncWriteNow(be); else setSyncState(dirty?'paused':'ok'); return true; }
+    if(remote) { sync.remoteInfo={at:remote.savedAt||'',dev:remote.device?.name||'',files:gd.fileCount||0}; }
+    if(remote.savedAt===sync.lastSyncAt){ if(dirty&&(sync.auto||reason==='manual')) await syncWriteNow(be); else { if(!dirty){ sync.lastOkAt=Date.now(); saveSyncState(); } setSyncState(dirty?'paused':'ok'); } return true; }
     const localHash=storesHash(currentStores());
     if(remote.hash&&remote.hash===localHash){ sync.lastSyncAt=remote.savedAt; sync.lastHash=localHash; sync.lastOkAt=Date.now(); saveSyncState(); setSyncState('ok'); return true; }
     if(!sync.lastSyncAt&&!hasLocalData()){ dirty=false; }
@@ -3307,7 +3308,7 @@ async function syncCheck(reason){
 }
 async function syncWriteNow(be){
   const p=buildSyncPayload(); await be.write(JSON.stringify(p));
-  sync.lastSyncAt=p.savedAt; sync.lastHash=p.hash; sync.lastOkAt=Date.now(); saveSyncState(); setSyncState('ok'); return p;
+  sync.lastSyncAt=p.savedAt; sync.lastHash=p.hash; sync.lastOkAt=Date.now(); sync.remoteInfo={at:p.savedAt,dev:sync.deviceName,files:gd.fileCount||0}; saveSyncState(); setSyncState('ok'); return p;
 }
 async function syncResolve(remote,opt){
   opt=opt||{}; const be=opt.source||null, manual=!!opt.manual;
@@ -3372,6 +3373,7 @@ function drawSyncDlg(dlg){
   const st=syncPending?(syncState==='conflict'?'conflict':'newer'):syncState;
   dlg.innerHTML='<div class="syncdlg"><h2>☁ Sync – derselbe Stand auf allen Geräten</h2>'+
     '<div class="syncstat" data-state="'+esc(st)+'"><span class="syncdot"></span><b>'+esc(syncStatusText())+'</b></div>'+
+    (sync.remoteInfo&&sync.remoteInfo.at?'<p class="muted" id="syncRemoteInfo">Sync-Datei zuletzt gespeichert: <b>'+esc(new Date(sync.remoteInfo.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</b> von <b>'+esc(sync.remoteInfo.dev||'unbekannt')+'</b>'+(sync.backend==='gdrive'&&sync.gdEmail?' · Google-Konto: <b>'+esc(sync.gdEmail)+'</b>':'')+(sync.remoteInfo.files>1?' · '+sync.remoteInfo.files+' Sync-Dateien gefunden, die neueste wird benutzt':'')+'</p>':'')+
     '<p class="muted">Dieses Gerät: <b id="syncDevName">'+esc(sync.deviceName)+'</b> <a href="#" id="syncRename">umbenennen</a>. Gesichert werden alle Bereiche: Doppelte, Meine Sammlung mit Wunschliste, Tausch-Korb mit Verlauf, Ordner-Markierungen und gegradete Karten (mit Fotos).</p>'+
     '<div class="syncbox"><h3>1. Automatisch über eine Datei (empfohlen am PC)</h3>'+
     (fs?(connected&&sync.backend!=='gdrive'?
