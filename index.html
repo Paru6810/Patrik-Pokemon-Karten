@@ -3320,7 +3320,7 @@ async function syncResolve(remote,opt){
   if(!opt.dirty||!localHas){
     choice=await askChoice(manual?'Sync-Datei laden?':'Neuer Stand auf anderem Gerät – laden?','<p>In der '+(manual?'gewählten Datei':'Sync-Datei')+' liegt ein Stand vom <b>'+when+'</b> von <b>'+from+'</b>:</p>'+summaryHtml(remote.stores)+
       (localHas?'<p class="muted">Hier auf diesem Gerät hat sich seit dem letzten Abgleich nichts geändert. Beim Laden wird der Stand hier ersetzt – mit „Rückgängig“ kannst du das gleich danach wieder aufheben.</p>':'<p class="muted">Auf diesem Gerät sind noch keine Daten.</p>'),
-      [{v:'load',t:'Laden'},{v:'later',t:'Später',sec:true}],'syncAsk');
+      localHas?[{v:'merge',t:'Zusammenführen (nichts geht verloren)'},{v:'load',t:'Ersetzen'},{v:'later',t:'Später',sec:true}]:[{v:'load',t:'Laden'},{v:'later',t:'Später',sec:true}],'syncAsk');
   } else {
     choice=await askChoice('Beide Geräte haben Änderungen','<p>Seit dem letzten Abgleich wurde '+(manual?'die gewählte Datei':'die Sync-Datei')+' auf einem anderen Gerät geändert (<b>'+when+'</b>, '+from+') – und auch hier gibt es Änderungen. Es wird <b>nichts</b> automatisch überschrieben.</p>'+
       '<div class="syncsides"><div><b>Hier auf diesem Gerät</b>'+summaryHtml(currentStores())+'</div><div><b>In der Datei</b>'+summaryHtml(remote.stores)+'</div></div>'+
@@ -3334,7 +3334,7 @@ async function syncResolve(remote,opt){
     if(choice==='keep'){ syncPending=null; if(be) await syncWriteNow(be); else { if(manual) sync.manualSeen=remote.savedAt; saveSyncState(); setSyncState(syncState==='conflict'?'ok':syncState); } toast('Dein Stand wurde behalten.'); return true; }
     const target=choice==='merge'?mergeStores(before,remote.stores):remote.stores;
     if(!applyStores(target)){ updateSyncUi(); return false; }
-    syncPending=null; syncUndo={stores:before,at:Date.now()};
+    syncPending=null; syncUndo={stores:before,at:Date.now()}; try{ await idbSet('syncBackup',syncUndo); }catch(e){}
     if(manual){ sync.manualSeen=remote.savedAt; saveSyncState(); }
     if(be){ sync.lastSyncAt=remote.savedAt; sync.lastHash=storesHash(currentStores()); sync.lastOkAt=Date.now(); saveSyncState();
       if(choice==='merge'||isDirty()) await syncWriteNow(be); else setSyncState('ok'); }
@@ -3347,7 +3347,8 @@ function showSyncDone(title){
   showModal('<h2>'+esc(title)+'</h2><p>Jetzt auf diesem Gerät:</p>'+summaryHtml(currentStores())+'<p><button type="button" class="btn sec" id="syncUndoBtn">↶ Rückgängig (vorherigen Stand wiederherstellen)</button></p>');
   const u=$('#syncUndoBtn'); if(u) u.onclick=()=>{ if(syncUndoNow()){ $('#modal').classList.add('hidden'); toast('Vorheriger Stand wiederhergestellt.'); } };
 }
-function syncUndoNow(){ if(!syncUndo) return false; const st=syncUndo.stores; syncUndo=null; const ok=applyStores(st); if(ok) scheduleSync(); return ok; }
+function syncUndoNow(){ if(!syncUndo) return false; const st=syncUndo.stores; syncUndo=null; idbDel('syncBackup').catch(()=>{}); const ok=applyStores(st); if(ok) scheduleSync(); return ok; }
+idbGet('syncBackup').then(b=>{ if(b&&b.stores&&!syncUndo&&Date.now()-(b.at||0)<14*864e5) syncUndo=b; }).catch(()=>{});
 function syncDecide(){ syncPending=null; return syncCheck('manual'); }
 function scheduleSync(){ clearTimeout(syncTimer); if(!activeBackend()) return; if(syncPending){ syncState='conflict'; updateSyncUi(); return; } if(!sync.auto){ setSyncState('paused'); return; } if(!syncPending) setSyncState('dirty'); syncTimer=setTimeout(()=>syncCheck('change'),1500); }
 window.__pkSyncChange=k=>{ if(syncApplying||!SYNC_KEYS.has(k)) return; scheduleSync(); };
@@ -3386,7 +3387,7 @@ function drawSyncDlg(dlg){
      :'<p class="muted">Dieser Browser kann keine Datei dauerhaft verbinden'+(mob?' (am Handy klappt das je nach Browser nicht)':' (geht nur in Chrome und Edge)')+'. Nutze Teil 2.</p>')+'</div>'+
     '<div class="syncbox"><h3>2. Von Hand (geht überall, auch am Handy)</h3><p>Eine einzige Datei mit allem. Auf dem einen Gerät speichern, auf dem anderen laden – du wirst gefragt, ob ersetzt oder zusammengeführt werden soll.</p>'+
     '<div class="row"><button type="button" class="btn sec" data-sync="save">Sync-Datei speichern</button>'+(canShareFile()?'<button type="button" class="btn sec" data-sync="share">Sync-Datei teilen … (z. B. in Google Drive)</button>':'')+'<button type="button" class="btn sec" data-sync="load">Sync-Datei laden …</button></div>'+
-    (syncUndo?'<p><button type="button" class="btn sec" data-sync="undo">↶ Letztes Laden rückgängig</button></p>':'')+'</div>'+
+    (syncUndo?'<p><button type="button" class="btn sec" data-sync="undo">↶ Letztes Laden rückgängig (Stand vom '+esc(new Date(syncUndo.at).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}))+')</button></p>':'')+'</div>'+
     '<div class="syncbox"><h3>3. Direkt mit Google anmelden</h3>'+(gdAvailable()?
       (sync.backend==='gdrive'?(gdValid()?'<p class="gdstate ok">✓ <b>Verbunden</b> mit Google Drive'+(sync.gdEmail?' ('+esc(sync.gdEmail)+')':'')+'. Die Anmeldung wird vor Ablauf automatisch erneuert.</p>'+(gd.readonly===false?'<p class="gdstate exp">⚠ Für 📱 Handy-Scans fehlt die Erlaubnis „Google Drive-Dateien ansehen“. Klick auf „Handy-Ordner freigeben“ und setz bei Google das Häkchen dort.</p>':'')+'<div class="row"><button type="button" class="btn" data-sync="now">Jetzt abgleichen</button>'+(gd.readonly===false?'<button type="button" class="btn" data-sync="consent" data-gdlogin>Handy-Ordner freigeben</button>':'')+'<button type="button" class="btn sec" data-sync="handy">📱 Handy-Scans suchen</button>'
         :'<p class="gdstate exp">⚠ <b>Abgelaufen</b> – die Google-Anmeldung gilt nur ca. 1 Stunde'+(sync.gdEmail?' ('+esc(sync.gdEmail)+')':'')+'. Ein Klick auf „Neu anmelden“ verbindet wieder, meist ohne erneute Rückfrage.'+(gd.lastErr?'<br><span class="muted">Letzter Versuch: '+esc(gd.lastErr)+'</span>':'')+'</p><div class="row"><button type="button" class="btn" data-sync="gdrive" data-gdlogin>'+(gd.renewing?'Verbinde …':'Neu anmelden')+'</button>')+'<button type="button" class="btn sec" data-sync="disconnect">Abmelden</button></div>'
